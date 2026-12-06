@@ -1,0 +1,119 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>M4 v2</title>
+<style>
+:root{--n9:#1e2a4a;--n7:#3e5088;--n6:#4a5f9e;--n1:#eef1f8;--n2:#dde2ee;--am:#d9822b;--amb:#fdf2e3;--g6:#5b6478;--g5:#8a93a6;--g3:#d3d8e4;--g2:#e4e7ef;--g1:#f2f4f8;--bg:#f7f8fb;--gr:#3f7a5c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:var(--bg);color:var(--n9);display:flex;flex-direction:column;overflow:hidden}
+.top{height:52px;background:var(--n9);color:#fff;display:flex;align-items:center;gap:14px;padding:0 18px;flex:none}
+.top b{font-size:20px}.top .where{background:#fff;color:var(--n9);border-radius:8px;padding:3px 12px;font-weight:700;font-size:17px}
+.top .sp{flex:1}.top .dot{width:10px;height:10px;border-radius:50%;background:#6fcf97;display:inline-block;margin-right:6px}
+.top .clock{font-size:20px;font-weight:700}
+.sc{display:flex;gap:10px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--g2);flex:none}
+.sc button{height:46px;min-width:130px;border:2px solid var(--n9);border-radius:12px;background:#fff;font:inherit;font-size:20px;font-weight:700;color:var(--n9)}
+.sc .warn{position:relative}.sc .warn i{position:absolute;top:-8px;right:-8px;background:var(--am);color:#fff;font-style:normal;font-size:13px;border-radius:10px;padding:1px 7px}
+.main{flex:1;min-height:0;display:grid;gap:10px;padding:10px}
+body.desk .main{grid-template-columns:30% 1fr 1fr}
+body.owner .main{grid-template-columns:26% 1fr 1.25fr}
+.card{background:#fff;border:1px solid var(--g2);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.h{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--g2);font-size:19px;font-weight:800}
+.h .cnt{background:var(--n6);color:#fff;border-radius:12px;font-size:14px;padding:1px 9px}
+.h .cnt.new{background:var(--am)}
+.h small{font-weight:500;font-size:13px;color:var(--g6);margin-left:auto}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}
+/* chat */
+.chat .row{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--g1)}
+.chat .row b{font-size:17px}.chat .row p{font-size:14px;color:var(--g6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat .row .t{flex:1;min-width:0}.chat .row.unread{background:var(--amb)}
+.chat .badge{background:var(--am);color:#fff;border-radius:12px;font-size:14px;font-weight:700;padding:1px 9px}
+.chat .msgs{flex:1;padding:10px 14px;display:flex;flex-direction:column;gap:8px;background:var(--g1);min-height:0}
+.bub{max-width:85%;padding:8px 12px;border-radius:12px;background:#fff;font-size:16px}.bub.me{align-self:flex-end;background:var(--n6);color:#fff}
+.bub small{display:block;font-size:12px;color:var(--g5)}.bub.me small{color:#cdd5ee}
+.compose{display:flex;gap:8px;padding:8px;border-top:1px solid var(--g2)}
+.compose input{flex:1;height:44px;border:1px solid var(--g3);border-radius:10px;padding:0 12px;font:inherit;font-size:16px}
+.compose button{height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--n9);color:#fff;font:inherit;font-weight:700;font-size:17px}
+/* lists */
+.list{list-style:none;padding:8px 10px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden;flex:1}
+.it{display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 10px;border:1px solid var(--g2);border-radius:12px;font-size:19px}
+.it .ck{width:38px;height:38px;flex:none;border:2.5px solid var(--n9);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;background:#fff}
+.it.done{background:var(--g1);color:var(--g5)}.it.done .tx{text-decoration:line-through}.it.done .ck{background:var(--n9);color:#fff;border-color:var(--n9)}
+.it.new{border:2px solid var(--am);background:var(--amb)}
+.it .nw{background:var(--am);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px}
+.tag{background:var(--n9);color:#fff;border-radius:8px;padding:2px 9px;font-weight:700;font-size:16px;white-space:nowrap}
+.tag.lt{background:var(--n1);color:var(--n7)}
+.tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who{font-size:14px;color:var(--g6);white-space:nowrap}
+.pin{font-size:16px}
+.notice{background:var(--n1);border-color:var(--n2)}
+/* send bar */
+.send{border-top:1px solid var(--g2);padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:#fbfbfd}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:38px;padding:0 13px;border-radius:19px;border:2px solid var(--n9);background:#fff;font-size:16px;font-weight:700;display:inline-flex;align-items:center}
+.chip.on{background:var(--am);border-color:var(--am);color:#fff}
+.chip.w{border:0;background:var(--n1);font-weight:500}
+.inrow{display:flex;gap:8px}.inrow input{flex:1;height:44px;border:2px solid var(--g3);border-radius:10px;padding:0 12px;font:inherit;font-size:17px}
+.inrow input.f{border-color:var(--n6)}
+.inrow button{height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--n9);color:#fff;font:inherit;font-weight:700;font-size:17px}
+/* rounds */
+.r .it{min-height:52px}.r .it.now{border:3px solid var(--am);background:var(--amb)}
+.r .it.now .tag{background:var(--am)}
+.r .chip{padding:0 10px;height:36px}.r .num{width:24px;color:var(--g5);font-weight:800;font-size:16px;text-align:center}
+.r .mv{display:flex;gap:4px}.r .mv span{width:38px;height:38px;border:1px solid var(--g3);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--g6);font-size:14px}
+body.owner .r .it{font-size:22px;min-height:60px}body.owner .r .tag{font-size:19px}
+.hint{font-size:12px;color:var(--g5);padding:0 2px}
+</style></head><body class="desk">
+<div class="top"><b>닥터함치과</b><span class="where" id="where">데스크</span><span><span class="dot"></span>연결됨</span><span class="sp"></span><span class="clock">오후 2:35</span></div>
+<div class="sc"><button>연차</button><button class="warn">재고<i>부족 2</i></button></div>
+<div class="main">
+ <section class="card chat">
+  <div class="h">대화 <span class="cnt new">3</span></div>
+  <div class="row unread"><div class="t"><b>진료실 전체</b><p>3번 체어 석션 교체했어요</p></div><span class="badge">2</span></div>
+  <div class="row unread"><div class="t"><b>원장실</b><p>오후 신환 차트 올려주세요</p></div><span class="badge">1</span></div>
+  <div class="row"><div class="t"><b>기공실</b><p>임시치아 4시 완성</p></div></div>
+  <div class="msgs">
+   <div class="bub"><small>원장실 · 2:31</small>오후 신환 차트 올려주세요</div>
+   <div class="bub me"><small>데스크 · 2:33</small>네, 바로 올릴게요</div>
+  </div>
+  <div class="compose"><input placeholder="메시지 입력"><button>보내기</button></div>
+ </section>
+ <div class="col">
+  <section class="card" style="flex:0 0 41%">
+   <div class="h">📢 전체 할 일·공지 <span class="cnt new">1 새</span><small>모든 자리</small></div>
+   <ul class="list">
+    <li class="it notice"><span class="pin">📌</span><span class="tx">11/3(화) 오후 2시 전체 회의</span><span class="who">공지</span></li>
+    <li class="it new"><span class="ck"></span><span class="nw">새</span><span class="tx">퇴근 전 소독기 점검</span><span class="who">원장실</span></li>
+    <li class="it done"><span class="ck">✓</span><span class="tx">대기실 정리</span><span class="who">완료 · 1번</span></li>
+   </ul>
+  </section>
+  <section class="card" style="flex:1">
+   <div class="h" id="mineh">🙋 데스크 할 일 <span class="cnt new">2</span><small>보낸 것 1 · 완료 1</small></div>
+   <ul class="list" id="mine">
+    <li class="it new"><span class="ck"></span><span class="nw">새</span><span class="tx">내일 오전 보철 환자 전화</span><span class="who">원장실</span></li>
+    <li class="it new"><span class="ck"></span><span class="nw">새</span><span class="tx">기공물 택배 접수</span><span class="who">기공실</span></li>
+    <li class="it"><span class="tag lt">→ 원장</span><span class="tx">진단서 서명</span><span class="who" style="color:var(--gr);font-weight:700">✓ 완료</span></li>
+   </ul>
+   <div class="send">
+    <div class="chips"><span class="hint">보내기 →</span><span class="chip">전체</span><span class="chip on">원장</span><span class="chip">기공사</span><span class="chip">진료실</span></div>
+    <div class="inrow"><input class="f" value="5시 상담 환자 도착"><button>보내기 ↵</button></div>
+   </div>
+  </section>
+ </div>
+ <section class="card r">
+  <div class="h">🦷 원장 동선 <span class="cnt">남은 3</span><small>자정에 지워짐</small></div>
+  <ul class="list">
+   <li class="it now"><span class="ck"></span><span class="tag">3번</span><span class="tx">마취 후 발치</span><span class="mv"><span>▲</span><span>▼</span></span></li>
+   <li class="it"><span class="ck"></span><span class="tag">수술실</span><span class="tx">임플란트 체크</span><span class="mv"><span>▲</span><span>▼</span></span></li>
+   <li class="it"><span class="ck"></span><span class="tag">5번</span><span class="tx">본뜨기</span><span class="mv"><span>▲</span><span>▼</span></span></li>
+   <li class="it done"><span class="ck">✓</span><span class="tag">1번</span><span class="tx">스케일링 확인</span></li>
+  </ul>
+  <div class="send">
+   <div class="chips"><span class="chip">1번</span><span class="chip">2번</span><span class="chip">3번</span><span class="chip on">4번</span><span class="chip">5번</span><span class="chip">6번</span><span class="chip">7번</span><span class="chip">수술실</span></div>
+   <div class="chips"><span class="chip w">체크</span><span class="chip w">마취</span><span class="chip w">발치</span><span class="chip w">신경치료</span><span class="chip w">본뜨기</span><span class="chip w">스케일링</span></div>
+   <div class="inrow"><input class="f" value="4번 – 체크"><button>추가 ↵</button></div>
+  </div>
+ </section>
+</div>
+<script>
+if(location.hash==='#owner'){document.body.className='owner';where.textContent='원장실';
+mineh.innerHTML='🙋 원장 할 일 <span class="cnt new">1</span><small>보낸 것 1</small>';
+document.querySelector('.col .send .chips').innerHTML='<span class="hint">보내기 →</span><span class="chip on">전체</span><span class="chip">기공사</span><span class="chip">데스크</span><span class="chip">진료실</span>';document.querySelector('.col .send input').value='퇴근 전 소독기 점검';mine.innerHTML='<li class="it new"><span class="ck"></span><span class="nw">새</span><span class="tx">진단서 서명</span><span class="who">데스크</span></li><li class="it"><span class="ck"></span><span class="tx">기공물 색상 확인</span><span class="who">기공실</span></li><li class="it"><span class="tag lt">→ 전체</span><span class="tx">퇴근 전 소독기 점검</span><span class="who">대기</span></li>';}
+</script></body></html>

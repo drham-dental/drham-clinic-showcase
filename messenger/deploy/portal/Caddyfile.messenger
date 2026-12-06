@@ -1,0 +1,19 @@
+# 포털 Caddyfile 의 원내 사이트 블록 안에 넣는 메신저 경로 조각 (import 로 불러오기).
+# - /messenger 아래만 메신저 앱(:3000)으로 보낸다. WebSocket도 그대로 지나간다.
+# - 원내 앱용 내부 API(/messenger/api/internal/*, ToDo M5b)는 Caddy 바깥으로 열지 않는다.
+#   (이름 붙인 조건의 handle 은 적힌 순서대로 고르므로, 아래 404 가 먼저 적용된다)
+@messenger_internal path /messenger/api/internal /messenger/api/internal/*
+handle @messenger_internal {
+	respond "없는 주소입니다." 404
+}
+
+@messenger path /messenger /messenger/*
+handle @messenger {
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		-Server
+	}
+	reverse_proxy {$MESSENGER_UPSTREAM:messenger:3000}
+}

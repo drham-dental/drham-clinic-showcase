@@ -1,0 +1,14 @@
+# 켤 때 한 번, 매주 월요일 03:10(서울). 시각은 최대 15분 흩어진다.
+# 앱은 파일 시각을 한 시간마다 보고, 바뀌었으면 넣는다. 월요일 04:10에도 넣는다.
+[Unit]
+Description=치과 서버 공식 공휴일 받아 오기(켤 때·매주)
+
+[Timer]
+OnBootSec=2min
+OnCalendar=Mon *-*-* 03:10:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=15min
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,86 @@
+# 단독 개발·미리보기용 Compose (이 저장소만으로 전체를 띄워 보기).
+# 운영(원내 미니PC)에서는 포털 Compose에 deploy/portal/compose.messenger.yaml 의 서비스 하나만 붙인다.
+# 비밀값은 .env 에서만 읽는다(npm run env:init 으로 생성). 이미지 버전은 모두 고정.
+name: dental-messenger-dev
+
+services:
+  db:
+    image: postgres:18.4
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env 의 POSTGRES_PASSWORD 가 비어 있습니다 (npm run env:init)}
+      TZ: Asia/Seoul
+    ports:
+      - "127.0.0.1:5433:5432"   # 이 PC 안에서만 열림
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # 메신저 앱. 서비스 이름은 운영(포털 compose)과 같은 messenger
+  messenger:
+    build: .
+    image: dental-messenger-app:dev
+    # 앱에는 필요한 값만 넘긴다(DB 관리자 비밀번호 POSTGRES_PASSWORD 는 넘기지 않음)
+    # 개발·미리보기용이라 development: 개발용 가짜 토큰·개발 도구를 쓴다(production 은 둘 다 거부)
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: "3000"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:?.env 의 DB_NAME 이 비어 있습니다}
+      DB_USER: ${DB_USER:?.env 의 DB_USER 가 비어 있습니다}
+      DB_PASSWORD: ${DB_PASSWORD:?.env 의 DB_PASSWORD 가 비어 있습니다 (npm run env:init)}
+      # 세션 확인: 운영과 같은 주소(포털 app 서비스의 내부 리스너 8081) — 여기서는 가짜 포털이 그 이름을 씀
+      PORTAL_INTROSPECT_URL: http://app:8081/internal/session/introspect
+      PORTAL_INTROSPECT_TOKEN: ${PORTAL_INTROSPECT_TOKEN:?.env 의 PORTAL_INTROSPECT_TOKEN 이 비어 있습니다 (npm run env:init)}
+      PORTAL_LOGIN_URL: ${PORTAL_LOGIN_URL:-/}
+      DEV_TOOLS: ${DEV_TOOLS:-false}
+      # 비우면 덴트웹 수신 입구를 열지 않는다(서버는 그대로 시작). 값은 .env 에만.
+      DENTWEB_INGRESS_TOKEN: ${DENTWEB_INGRESS_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_started
+    restart: unless-stopped
+
+  # [개발 전용] 가짜 포털 세션 확인 API(ADR 006 §7.1 규격). 운영 포털 서비스 이름(app)·포트(8081)를 그대로 흉내 낸다.
+  # 바깥으로 포트를 열지 않는다(내부망 전용, 운영 포털과 같음). 답은 npm run dev:session 이 쓰는
+  # .dev/fake-portal-sessions.json 에서만 찾는다(DB·키 없음).
+  app:
+    image: node:26.12.1-bookworm-slim
+    user: node
+    command: ["node", "/app/fake-portal.ts"]
+    environment:
+      NODE_ENV: development
+      FAKE_PORTAL_HOST: 0.0.0.0
+      FAKE_PORTAL_PORT: "8081"
+      FAKE_PORTAL_SESSIONS_FILE: /data/fake-portal-sessions.json
+      PORTAL_INTROSPECT_TOKEN: ${PORTAL_INTROSPECT_TOKEN:?.env 의 PORTAL_INTROSPECT_TOKEN 이 비어 있습니다 (npm run env:init)}
+    volumes:
+      - ./db/scripts/fake-portal.ts:/app/fake-portal.ts:ro
+      - ./.dev:/data:ro
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.10.2
+    environment:
+      CADDY_SITE_ADDRESS: ${CADDY_SITE_ADDRESS:-https://localhost:8443}
+    ports:
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/portal/Caddyfile.messenger:/etc/caddy/Caddyfile.messenger:ro
+      - caddy-data:/data
+    depends_on:
+      - messenger
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  caddy-data:

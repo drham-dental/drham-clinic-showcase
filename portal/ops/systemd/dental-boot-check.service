@@ -1,0 +1,13 @@
+# 기동 점검(ToDo 7.7): 켜질 때마다(정전 뒤 포함) DB 무결성·접속 기록 사슬 확인 → ops.health_snapshot(boot_check)
+[Unit]
+Description=치과 서버 기동 점검(정전 뒤 DB 확인)
+After=dental.service
+Requires=dental.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/dental/ops/boot-check.sh
+TimeoutStartSec=30min
+
+[Install]
+WantedBy=multi-user.target

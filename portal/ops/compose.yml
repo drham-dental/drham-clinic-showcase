@@ -1,0 +1,207 @@
+# 운영 서버 구성 (ToDo 7.2·7.3·7.4·7.5). install.sh가 /opt/dental/compose.yml로 복사하고 dental.service가 켠다.
+# 설정값(비밀 아님)은 /opt/dental/.env(install.sh가 만듦): DENTAL_VERSION, LAN_CIDRS, SERVER_HOSTS,
+#   MESSENGER(on|off)·MESSENGER_VERSION·COMPOSE_PROFILES — 꾸러미에 메신저 이미지가 있고 불러졌을 때만 on(아니면 메신저 서비스는 꺼짐)
+# 비밀값은 /etc/dental/runtime/ 아래 파일로만 넘긴다(환경 변수·이 파일에 쓰지 않음).
+#
+# 네트워크: DB·앱은 인터넷 없는 내부 전용(internal). 업무망에 열리는 포트는 Caddy(80·443)뿐.
+#           Caddy → 앱은 둘만 붙은 proxy 망(172.30.3.0/28)으로 간다. 고정 주소는 Caddy(172.30.3.2) 하나뿐이고, 앱은 그 주소가 보낸
+#           X-Forwarded-For 만 믿는다(TRUSTED_PROXY, 리뷰 수정 1차 PR-1). 메신저 등 다른 컨테이너가 보낸 헤더는 믿지 않는다.
+#           메신저는 호스트 루프백 13000만 연다. internal 만으로는 Docker가 포트를 게시하지 않아
+#           NAT 없는 loopback 네트워크를 하나 더 붙인다. 0.0.0.0·업무망에는 열지 않는다.
+#           컨테이너가 바깥으로 나가는 연결은 호스트 방화벽(/etc/dental/firewall.nft, forward 사슬)이 막는다(O8).
+# 정전·종료: DB 종료 대기 60초(stop_grace_period), fsync·full_page_writes 등은 PostgreSQL 기본값(켜짐) 그대로(7.7).
+name: dental
+
+services:
+  db:
+    image: postgres:18.6
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres-password
+      POSTGRES_INITDB_ARGS: "--data-checksums --encoding=UTF8 --locale=C.UTF-8"
+      TZ: Asia/Seoul
+    volumes:
+      - /var/lib/dental/pgdata:/var/lib/postgresql
+      - /etc/dental/runtime/postgres-password:/run/secrets/postgres-password:ro
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+    shm_size: 256m
+
+  app:
+    image: dental-app:${DENTAL_VERSION:?install.sh가 만든 .env가 필요합니다}
+    # 서버의 전용 계정 dental-app(uid·gid 1500, install.sh 5단계). 사진 폴더는 이 계정만 열 수 있다(원장·봇 계정은 그룹에 없음)
+    user: "1500:1500"
+    restart: unless-stopped
+    stop_grace_period: 20s
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PRODUCTION: "1"
+      DENTAL_SECRETS_FILE: /run/dental/secrets.env
+      DATABASE_HOST: db
+      DATABASE_NAME: dental
+      DATA_DIR: /var/lib/dental/
+      LAN_CIDRS: ${LAN_CIDRS:-}
+      # 접속 주소를 믿을 앞단은 Caddy 고정 주소 하나(아래 proxy 망 caddy ipv4_address 와 같아야 함)
+      TRUSTED_PROXY: 172.30.3.2
+      LAN_PRESENCE_DIR: /run/dental/lan-presence
+      LAN_PRESENCE_TOKEN_FILE: /run/dental/lan-presence.token
+      LOG_LEVEL: info
+      TZ: Asia/Seoul
+      # 공휴일은 호스트가 받아 둔 파일만 읽는다. 앱이 직접 받지 않는다.
+      HOLIDAY_FEED_DIR: /var/lib/dental/holidays
+      HOLIDAY_FETCH_NETWORK: "0"
+      # 덴트웹 연차 표시. 기본 off. on이어도 앱은 127.0.0.1:5089로 나가지 않고 파일만 쓴다.
+      DENTWEB_LEAVE_SYNC: ${DENTWEB_LEAVE_SYNC:-off}
+      DENTWEB_LEAVE_SYNC_DIR: /var/lib/dental/leave-sync
+      DENTWEB_LEAVE_HISTORY_DAYS: ${DENTWEB_LEAVE_HISTORY_DAYS:-100}
+      # 직원 명부 파일(staff-roster.json). 직원 등록·수정·퇴사·자료 삭제 때와 기동 시 한 번만 쓴다(타이머 없음).
+      # 같은 서버의 기공장부(덴트웹 보고서, dentweb 계정)가 그룹으로 읽기만 한다. 형식은 docs/staff-roster.md
+      STAFF_ROSTER_DIR: /var/lib/dental/staff-roster
+      # 명령·감시는 호스트 systemd 가 파일을 보고 바로 돈다. 앱은 파일만 만든다.
+      COMMAND_TRIGGER_DIR: /var/lib/dental/command-queue
+      OPS_AGENT_TRIGGER_DIR: /var/lib/dental/ops-agent/trigger
+      # 내부 전용 리스너(포털 세션 확인, ADR 006 §7): 내부망(internal)에서만 app:8081. ports로 게시하지 않는다
+      INTERNAL_PORT: "8081"
+      INTROSPECT_CLIENTS_FILE: /run/dental/introspect-clients.env
+      REPORTS_ASSERTION_KEY_FILE: /run/dental/reports-assertion.key
+    volumes:
+      - /etc/dental/runtime/app-secrets.env:/run/dental/secrets.env:ro
+      - /etc/dental/runtime/portal-introspect-clients.env:/run/dental/introspect-clients.env:ro
+      - /etc/dental/runtime/reports-assertion.key:/run/dental/reports-assertion.key:ro
+      - /var/lib/dental/data:/var/lib/dental
+      - /var/lib/dental/holidays:/var/lib/dental/holidays:ro
+      # 덴트웹 중계와 공유. 앱이 desired.json·history.json을 쓰고, 중계가 status.json을 남긴다. 네트워크는 그대로.
+      - /var/lib/dental/leave-sync:/var/lib/dental/leave-sync
+      # 직원 명부 파일. 앱이 쓰고(폴더 2750 1500:<읽는 그룹>, install.sh), 호스트 기공장부가 읽기만 한다.
+      - /var/lib/dental/staff-roster:/var/lib/dental/staff-roster
+      # 명령 대기열·감시 새로고침. 앱이 파일을 만들면 호스트 경로 단위가 스크립트를 바로 돌린다.
+      - /var/lib/dental/command-queue:/var/lib/dental/command-queue
+      - /var/lib/dental/ops-agent/trigger:/var/lib/dental/ops-agent/trigger
+      - /etc/dental/runtime/lan-presence.token:/run/dental/lan-presence.token:ro
+      - /run/dental/lan-presence:/run/dental/lan-presence
+    networks:
+      internal: {}
+      # Caddy 가 붙는 길(Caddyfile 의 reverse_proxy·forward_auth 는 이 망의 별칭 app-proxy:3000).
+      # 앱에는 고정 주소를 주지 않는다: install.sh·update.sh 의 마이그레이션(compose run app)이 같은 설정을 받아
+      # 앱이 떠 있을 때 같은 주소를 잡으려다 'Address already in use' 로 멈춘다(CI 두 번째 설치 O7). 앱은 아래 ip_range 에서 받는다.
+      proxy:
+        aliases: [app-proxy]
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # 원내 메신저(별도 저장소 messenger, deploy/portal/compose.messenger.yaml과 같은 설정).
+  # profiles: 꾸러미에 메신저 이미지가 있을 때만 install.sh가 .env에 COMPOSE_PROFILES=messenger를 넣어 켠다(기본은 꺼짐).
+  # 설정·비밀값: /etc/dental/messenger.env(install.sh가 없으면 만듦, root 600 — DB_USER=messenger_app, DB_PASSWORD는
+  # secrets.env의 DB_PW_MESSENGER_APP과 같음) + 세션 확인 토큰 사본(runtime/messenger-portal-client.env).
+  # 포털의 SESSION_SECRET은 넘기지 않는다. 컨테이너는 uid 1000(node). DB·app:8081은 internal 로 닿는다.
+  # 호스트에는 루프백 13000만 연다. 0.0.0.0·업무망에는 열지 않는다. Caddy @messenger_internal 은 계속 404.
+  # DENTWEB_INGRESS_TOKEN 은 넣지 않는다(비어 있으면 수신 경로 404).
+  # loopback 네트워크는 포트 게시용이다(internal 만이면 Docker가 포트를 안 연다). NAT는 꺼 둔다.
+  messenger:
+    image: dental-messenger-app:${MESSENGER_VERSION:-none}
+    ports:
+      - "127.0.0.1:13000:3000"
+    profiles: [messenger]
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 20s
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - /etc/dental/messenger.env
+      - /etc/dental/runtime/messenger-portal-client.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      TZ: Asia/Seoul
+      # 할 일 저장소: db(M4 테이블, 마이그레이션 31). 비밀 아님 — 저장소에서 관리(env_file보다 우선).
+      TODO_STORE: db
+      # 오늘 동선 엑셀 폴더(메신저 기본값과 같음. messenger.env에서 바꿀 때만 덮어씀)
+      ROUNDS_EXPORT_DIR: /var/lib/dental/exports
+    # 귀가 처리 뒤 환자 이름 엑셀(메신저가 30일 보관 후 지움). 호스트 /var/lib/dental/exports → 컨테이너 같은 경로.
+    # install.sh가 메신저 uid(1000) 소유·700으로 만듦. 컨테이너는 read_only라 이 마운트만 쓰기 가능.
+    volumes:
+      - /var/lib/dental/exports:/var/lib/dental/exports
+    networks: [internal, loopback]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/messenger/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  caddy:
+    image: caddy:2.11.7-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      SERVER_HOSTS: ${SERVER_HOSTS:?install.sh가 만든 .env가 필요합니다}
+      SERVER_IP: ${SERVER_IP:?install.sh가 만든 .env가 필요합니다}
+      # 메신저 길(/messenger)을 더할지: caddy/messenger-on.caddy 또는 messenger-off.caddy(기본)
+      MESSENGER_ROUTES: /etc/caddy/messenger-${MESSENGER:-off}.caddy
+      # 보고서(/reports). 기본 off(404). 켤 때도 포트를 열지 않고 유닉스 소켓만(ops/reports).
+      REPORTS_ROUTES: /etc/caddy/reports-${REPORTS:-off}.caddy
+    # 서버의 업무망 주소 하나에만 연다(0.0.0.0 아님 — Tailscale·Docker 쪽 주소로는 안 열림). 방화벽이 다시 업무망 대역(@lan)만 허용
+    ports:
+      - "${PUBLISH_IP:?install.sh가 만든 .env가 필요합니다}:80:80"
+      - "${PUBLISH_IP:?install.sh가 만든 .env가 필요합니다}:443:443"
+    volumes:
+      # Caddyfile + 메신저·보고서 길 조각(messenger-on·off.caddy, reports-on·off.caddy)
+      - ./caddy:/etc/caddy:ro
+      # 내부 인증서의 루트 열쇠: /var/lib/dental/caddy/pki/authorities/local(NAS 백업 설정 묶음에 포함)
+      - /var/lib/dental/caddy:/data/caddy
+      - /var/lib/dental/caddy-config:/config/caddy
+    networks:
+      internal: {}
+      edge: {}
+      # 앱으로 가는 연결은 이 고정 주소에서 나간다. 앱 TRUSTED_PROXY 와 같은 값
+      proxy:
+        ipv4_address: 172.30.3.2
+
+networks:
+  internal:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.1.0/24
+  # Caddy ↔ 앱 전용. 고정 주소는 Caddy 172.30.3.2 하나(앱 TRUSTED_PROXY 와 같은 값). 앱·일회용 마이그레이션 컨테이너는
+  # ip_range(172.30.3.8~15)에서만 주소를 받으므로, Caddy 보다 먼저 떠도 172.30.3.2 를 차지하지 못한다.
+  # 기존 internal 망 설정은 그대로 두고 새 망만 더한다(compose 가 기존 망을 다시 만들지 않음).
+  # 172.30.0.0/16 안이라 방화벽의 컨테이너 차단(DOCKER_NETS)에 그대로 든다.
+  proxy:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.3.0/28
+          ip_range: 172.30.3.8/29
+  # 메신저 호스트 포트 게시용. internal 이 아니어야 Docker가 127.0.0.1:13000 을 연다. NAT 없음(인터넷으로 나가지 않음).
+  # 172.30.0.0/16 안이라 방화벽의 컨테이너 차단(DOCKER_NETS)에 그대로 든다.
+  loopback:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config:
+        - subnet: 172.30.2.0/24

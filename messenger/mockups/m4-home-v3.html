@@ -1,0 +1,126 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>M4 첫 화면 v3 시안</title>
+<style>
+:root{/* 포털 tokens.css 그대로 */
+ --n9:#1e2a4a;--n8:#2e3d66;--n7:#3e5088;--n6:#4a5f9e;--n3:#c9d0e2;--n2:#e3e7f2;--n15:#dde2ee;--n1:#eef1f8;--n0:#f2f4f8;
+ --bg:#f7f8fb;--sf:#ffffff;--ln:#e4e7ef;--tx:#1e2a4a;--t2:#5b6478;--t3:#5b6478;
+ --r:12px;--s1:6px;--s2:10px;--s3:14px;--ac:#d9822b;
+}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;overflow:hidden;font-size:17px}
+.top{height:52px;background:var(--n9);color:#fff;display:flex;align-items:center;gap:var(--s3);padding:0 18px;flex:none}
+.top b{font-size:20px;letter-spacing:-.3px}.top .where{background:rgba(255,255,255,.14);border-radius:var(--r);padding:3px 12px;font-weight:700;font-size:17px}
+.top .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7fc3a0;margin-right:6px}.top .sp{flex:1}.top .clock{font-size:18px;font-weight:600;opacity:.9}
+.top span{font-size:15px}
+.sc{display:flex;gap:var(--s2);padding:8px 14px;background:var(--n8);flex:none}
+.sc button{height:44px;min-width:130px;border:0;border-radius:var(--r);background:rgba(255,255,255,.1);font:inherit;font-size:19px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+.badge,.cnt{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:14px;font-weight:700;background:var(--n2);color:var(--n8);font-style:normal}
+.badge.new,.cnt.new{background:var(--acb);color:var(--act)}
+.sc .badge.new{background:var(--ac);color:#fff}
+body.B .sc .badge.new{color:var(--n9)}
+.main{flex:1;min-height:0;display:grid;gap:var(--s2);padding:var(--s2)}
+body.desk .main{grid-template-columns:30% 1fr 1fr}body.owner .main{grid-template-columns:26% 1fr 1.25fr}
+.col{display:flex;flex-direction:column;gap:var(--s2);min-height:0}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.h{display:flex;align-items:center;gap:8px;padding:10px var(--s3);border-bottom:1px solid var(--ln);font-size:19px;font-weight:800;letter-spacing:-.3px}
+.h::before{content:'';width:4px;height:18px;border-radius:2px;background:var(--n6)}
+.h small{font-weight:500;font-size:14px;color:var(--t3);margin-left:auto}
+.chat .row{display:flex;gap:var(--s2);align-items:center;padding:10px var(--s3);border-bottom:1px solid var(--ln);position:relative}
+.chat .row b{font-size:17px}.chat .row p{font-size:15px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat .row .t{flex:1;min-width:0}
+.chat .row.unread::before,.it.new::before,.it.now::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--ac)}
+.chat .msgs{flex:1;padding:var(--s2) var(--s3);display:flex;flex-direction:column;gap:8px;background:var(--n0);min-height:0}
+.bub{max-width:85%;padding:8px 12px;border-radius:var(--r);background:var(--sf);border:1px solid var(--ln);font-size:16px}.bub.me{align-self:flex-end;background:var(--n7);border-color:var(--n7);color:#fff}
+.bub small{display:block;font-size:13px;color:var(--t3)}.bub.me small{color:#d3dbef}
+.compose,.inrow{display:flex;gap:8px}.compose{padding:8px;border-top:1px solid var(--ln)}
+.compose input,.inrow input{flex:1;height:44px;border:1px solid var(--n3);border-radius:var(--r);padding:0 12px;font:inherit;font-size:17px;color:var(--tx);background:var(--sf)}
+.inrow input.f{border-color:var(--n6);box-shadow:0 0 0 3px var(--n1)}
+.compose button,.inrow button{height:44px;padding:0 16px;border:0;border-radius:var(--r);background:var(--n8);color:#fff;font:inherit;font-weight:700;font-size:17px}
+.list{list-style:none;padding:8px 10px;display:flex;flex-direction:column;gap:var(--s1);min-height:0;overflow:hidden;flex:1}
+.it{position:relative;display:flex;align-items:center;gap:var(--s2);min-height:48px;padding:5px 10px 5px 12px;border:1px solid var(--ln);border-radius:var(--r);font-size:19px;background:var(--sf)}
+.it .ck{width:34px;height:34px;flex:none;border:2px solid var(--n6);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.it.new{background:var(--n0)}
+.it .nw{font-size:0;width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none}
+.it.done{background:var(--n0);color:var(--t3);border-color:transparent}.it.done .tx{text-decoration:line-through}.it.done .ck{background:var(--n2);border-color:var(--n2);color:var(--t3)}
+.tag{background:var(--n1);color:var(--n8);border-radius:8px;padding:2px 9px;font-weight:700;font-size:16px;white-space:nowrap}
+.tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who{font-size:15px;color:var(--t3);white-space:nowrap}.who.ok{color:var(--n6);font-weight:700}
+.notice{background:var(--n1);border-color:var(--n2)}.pin{font-size:13px;font-weight:800;color:var(--n7);background:var(--sf);border-radius:6px;padding:1px 7px}
+.send{border-top:1px solid var(--ln);padding:8px 10px;display:flex;flex-direction:column;gap:var(--s1);background:var(--n0)}
+.chips{display:flex;gap:var(--s1);flex-wrap:wrap;align-items:center}
+.chip{height:36px;padding:0 13px;border-radius:var(--r);border:1px solid var(--n3);background:var(--sf);color:var(--n8);font-size:16px;font-weight:700;display:inline-flex;align-items:center}
+.chip.on{background:var(--n8);border-color:var(--n8);color:#fff}
+.chip.w{background:var(--n1);border-color:var(--n1);font-weight:500}
+.hint{font-size:14px;color:var(--t3);padding:0 2px}
+.r .it{min-height:52px}.r .it.now{background:var(--acb);border-color:transparent;font-weight:700}
+.r .it.now .tag{background:var(--n8);color:#fff}
+.r .chip{padding:0 10px;height:34px}
+.r .mv{display:flex;gap:4px}.r .mv span{width:34px;height:34px;border:1px solid var(--ln);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--t2);font-size:13px}
+body.owner .r .it{font-size:22px;min-height:60px}body.owner .r .tag{font-size:19px}
+</style></head><body class="desk A">
+<div class="top"><b>닥터함치과</b><span class="where" id="where">데스크</span><span><span class="dot"></span>연결됨</span><span class="sp"></span><span class="clock">오후 2:35</span></div>
+<div class="sc"><button>연차</button><button class="warn">재고<i class="badge new">부족 2</i></button></div>
+<div class="main">
+ <section class="card chat">
+  <div class="h">대화 <span class="cnt new">3</span></div>
+  <div class="row unread"><div class="t"><b>진료실 전체</b><p>3번 체어 석션 교체했어요</p></div><span class="badge new">2</span></div>
+  <div class="row unread"><div class="t"><b>원장실</b><p>오후 신환 차트 올려주세요</p></div><span class="badge new">1</span></div>
+  <div class="row"><div class="t"><b>기공실</b><p>임시치아 4시 완성</p></div></div>
+  <div class="msgs">
+   <div class="bub"><small>원장실 · 2:31</small>오후 신환 차트 올려주세요</div>
+   <div class="bub me"><small>데스크 · 2:33</small>네, 바로 올릴게요</div>
+  </div>
+  <div class="compose"><input placeholder="메시지 입력"><button>보내기</button></div>
+ </section>
+ <div class="col">
+  <section class="card" style="flex:0 0 41%">
+   <div class="h">전체 할 일·공지 <span class="cnt new">새 1</span><small>모든 자리</small></div>
+   <ul class="list">
+    <li class="it notice"><span class="pin">공지</span><span class="tx">11/3(화) 오후 2시 전체 회의</span><span class="who">원장실</span></li>
+    <li class="it new"><span class="ck"></span><span class="nw" title="새"></span><span class="tx">퇴근 전 소독기 점검</span><span class="who">원장실</span></li>
+    <li class="it done"><span class="ck">✓</span><span class="tx">대기실 정리</span><span class="who">완료 · 1번</span></li>
+   </ul>
+  </section>
+  <section class="card" style="flex:1">
+   <div class="h" id="mineh">데스크 할 일 <span class="cnt new">2</span><small>보낸 것 1 · 완료 1</small></div>
+   <ul class="list" id="mine">
+    <li class="it new"><span class="ck"></span><span class="nw" title="새"></span><span class="tx">내일 오전 보철 환자 전화</span><span class="who">원장실</span></li>
+    <li class="it new"><span class="ck"></span><span class="nw" title="새"></span><span class="tx">기공물 택배 접수</span><span class="who">기공실</span></li>
+    <li class="it"><span class="tag lt">→ 원장</span><span class="tx">진단서 서명</span><span class="who ok">✓ 완료</span></li>
+   </ul>
+   <div class="send">
+    <div class="chips"><span class="hint">보내기 →</span><span class="chip">전체</span><span class="chip on">원장</span><span class="chip">기공사</span><span class="chip">진료실</span></div>
+    <div class="inrow"><input class="f" value="5시 상담 환자 도착"><button>보내기 ↵</button></div>
+   </div>
+  </section>
+ </div>
+ <section class="card r">
+  <div class="h">원장 동선 <span class="cnt">남은 3</span><small>자정에 지워짐</small></div>
+  <ul class="list">
+   <li class="it now"><span class="ck"></span><span class="tag">3번</span><span class="tx">마취 후 발치</span><span class="mv"><span>▲</span><span>▼</span></span></li>
+   <li class="it"><span class="ck"></span><span class="tag">수술실</span><span class="tx">임플란트 체크</span><span class="mv"><span>▲</span><span>▼</span></span></li>
+   <li class="it"><span class="ck"></span><span class="tag">5번</span><span class="tx">본뜨기</span><span class="mv"><span>▲</span><span>▼</span></span></li>
+   <li class="it done"><span class="ck">✓</span><span class="tag">1번</span><span class="tx">스케일링 확인</span></li>
+  </ul>
+  <div class="send">
+   <div class="chips"><span class="chip">1번</span><span class="chip">2번</span><span class="chip">3번</span><span class="chip on">4번</span><span class="chip">5번</span><span class="chip">6번</span><span class="chip">7번</span><span class="chip">수술실</span></div>
+   <div class="chips"><span class="chip w">체크</span><span class="chip w">마취</span><span class="chip w">발치</span><span class="chip w">신경치료</span><span class="chip w">본뜨기</span><span class="chip w">스케일링</span></div>
+   <div class="inrow"><input class="f" value="4번 – 체크"><button>추가 ↵</button></div>
+  </div>
+ </section>
+</div>
+<script>
+var h=location.hash.slice(1).split('-');document.body.className=(h[1]||'desk')+' '+(h[0]||'A');
+if(h[1]==='owner'){where.textContent='원장실';
+mineh.innerHTML='원장 할 일 <span class="cnt new">1</span><small>보낸 것 1</small>';
+document.querySelector('.col .send .chips').innerHTML='<span class="hint">보내기 →</span><span class="chip on">전체</span><span class="chip">기공사</span><span class="chip">데스크</span><span class="chip">진료실</span>';document.querySelector('.col .send input').value='퇴근 전 소독기 점검';mine.innerHTML='<li class="it new"><span class="ck"></span><span class="nw" title="새"></span><span class="tx">진단서 서명</span><span class="who">데스크</span></li><li class="it"><span class="ck"></span><span class="tx">기공물 색상 확인</span><span class="who">기공실</span></li><li class="it"><span class="tag lt">→ 전체</span><span class="tx">퇴근 전 소독기 점검</span><span class="who">대기</span></li>';}
+</script></body></html>
+<style>
+.badge.new,.cnt.new{background:var(--n2);color:var(--n9);position:relative;padding-left:18px}
+.badge.new::before,.cnt.new::before{content:'';position:absolute;left:7px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.sc .badge.new{background:var(--n6);color:#fff}
+.chip.on,.compose button,.inrow button{background:var(--n6);border-color:var(--n6)}
+.r .it.now{background:var(--n0);border-color:var(--n15)}.r .it.now .tag{background:var(--n6)}
+.who.ok{color:var(--n6)}.bub.me{background:var(--n6);border-color:var(--n6)}
+.sc{background:var(--n9);border-top:1px solid var(--n8)}.sc button{background:var(--n8)}
+.it.new{background:var(--n0)}
+</style>

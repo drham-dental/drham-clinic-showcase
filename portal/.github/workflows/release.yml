@@ -1,0 +1,83 @@
+# 설치 꾸러미 릴리스(Q23 — 2026-10-26 원장 결정 "도장은 GitHub에 두고 자동으로 찍어").
+# main에 올라오면(또는 main에서 수동 실행) 서버 이미지(amd64)까지 넣은 설치 꾸러미를 만들고 서명해 GitHub 릴리스 파일(Release asset)로 올린다(Actions 산출물 용량 한도와 무관).
+# 서명 비밀 열쇠는 GitHub 환경 'release'의 비밀값 RELEASE_SIGNING_KEY에만 있다. 환경 배포 규칙 = main 브랜치만, 관리자 우회 꺼짐.
+# 그래서 PR·기능 브랜치 실행(이 파일을 고쳐 올려도)은 'release' 환경에 들어갈 수 없고 비밀값을 받지 못한다.
+# 꾸러미는 저장소에 커밋하지 않는다. 받는 법: gh release download v<판> -D <폴더>
+# 실행 위치: 저장소 변수 CI_RUNNER가 self면 박스 러너, 없거나 github면 GitHub 검사 서버(ubuntu-24.04). ci.yml 맨 위 설명 참고.
+name: 설치 꾸러미 릴리스
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  # 릴리스(태그 + 파일) 만들기
+  contents: write
+  # 메신저 이미지(GHCR, ops/release/messenger.pin의 MESSENGER_IMAGE_REF)를 읽기만 한다
+  packages: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: 꾸러미 만들기 · 서명 (main 전용)
+    if: github.ref == 'refs/heads/main'
+    # 실행 위치 스위치(ci.yml과 같음): 저장소 변수 CI_RUNNER=self → 박스 러너, 없음·github → GitHub 검사 서버(ubuntu-24.04)
+    runs-on: ${{ vars.CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","clinic-runner"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 40
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 판 번호 정하기 (apps/api/package.json 판 + 실행 번호)
+        id: ver
+        run: |
+          base="$(jq -r .version apps/api/package.json)"
+          echo "version=${base}-r${GITHUB_RUN_NUMBER}" >>"$GITHUB_OUTPUT"
+      - name: 서명 열쇠를 임시 파일로 (내용은 출력하지 않음)
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          [ -n "$RELEASE_SIGNING_KEY" ] || { echo "환경 'release'의 RELEASE_SIGNING_KEY가 비어 있습니다" >&2; exit 1; }
+          umask 077
+          printf '%s\n' "$RELEASE_SIGNING_KEY" >"$RUNNER_TEMP/release.key"
+      - name: docker 설정을 작업마다 따로 (GHCR 로그인 토큰이 같은 박스의 다른 실행과 섞이지 않게)
+        run: |
+          d="$RUNNER_TEMP/docker-config"
+          mkdir -p "$d"
+          if [ -d "$HOME/.docker/cli-plugins" ]; then ln -sfn "$HOME/.docker/cli-plugins" "$d/cli-plugins"; fi
+          echo "DOCKER_CONFIG=$d" >>"$GITHUB_ENV"
+      - name: GHCR 로그인 (메신저 이미지 읽기, GITHUB_TOKEN · packages read)
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin >/dev/null ||
+            { echo "ghcr.io 로그인 실패 — 메신저 이미지를 받을 수 없어 릴리스를 멈춥니다" >&2; exit 1; }
+      - name: 이미지 빌드 · 꾸러미 만들기 · 서명 · 다시 확인
+        env:
+          # 예비 경로 전용(pin의 MESSENGER_IMAGE_REF가 비었을 때만 메신저 저장소 릴리스 파일을 받음). 기본은 위 GHCR.
+          GH_TOKEN: ${{ secrets.MESSENGER_RELEASE_TOKEN }}
+        run: |
+          ops/release/ci-release.sh --version "${{ steps.ver.outputs.version }}" \
+            --key "$RUNNER_TEMP/release.key" --pub ops/release/release-signing.pub --out "$RUNNER_TEMP/dist"
+      - name: 서명 열쇠 지우기 (실패해도 항상)
+        if: always()
+        run: |
+          if [ -e "$RUNNER_TEMP/release.key" ]; then shred -u "$RUNNER_TEMP/release.key"; fi
+      - name: GitHub 릴리스로 올리기 (꾸러미 · .sha256 · 체크섬 목록 · 서명)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VER: ${{ steps.ver.outputs.version }}
+        run: |
+          d="$RUNNER_TEMP/dist"
+          files=()
+          for f in "dental-$VER.tar" "dental-$VER.tar.sha256" "dental-$VER.SHA256SUMS" "dental-$VER.SHA256SUMS.sig"; do
+            [ -s "$d/$f" ] || { echo "파일 없음: $f" >&2; exit 1; }
+            files+=("$d/$f")
+          done
+          gh release create "v$VER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "dental $VER" --notes "자동 릴리스 $VER ($GITHUB_SHA)" --prerelease "${files[@]}"

@@ -1,0 +1,13 @@
+# 자동 출석: 등록된 휴대폰만 업무망에서 확인. 권한 없는 계정으로 1회 실행.
+[Unit]
+Description=치과 서버 자동 출석 확인
+After=dental.service network-online.target
+
+[Service]
+Type=oneshot
+User=dental-presence
+Environment=LAN_PRESENCE_TOKEN=/var/lib/dental/lan-presence/lan-presence.token
+Environment=LAN_PRESENCE_ENV=/var/lib/dental/lan-presence/lan-presence.env
+Environment=LAN_PRESENCE_STATE=/var/lib/dental/lan-presence/last-ip.json
+ExecStart=/opt/dental/ops/lan-presence.sh
+Nice=10

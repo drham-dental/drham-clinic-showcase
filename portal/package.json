@@ -1,0 +1,37 @@
+{
+  "name": "clinic-portal",
+  "private": true,
+  "description": "치과 내부망 전용 통합 전산 (1단계: 인력·연차·근태)",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "test": "pnpm -r --if-present test",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "report": "pnpm --filter @dental/engine report",
+    "test:db": "pnpm -r --workspace-concurrency=1 --if-present test:db",
+    "db:up": "docker compose -f db/compose.test.yml up -d --wait",
+    "db:down": "docker compose -f db/compose.test.yml down",
+    "seed": "pnpm --filter @dental/db seed",
+    "db:preview": "pnpm --filter @dental/db preview",
+    "preview": "pnpm db:up && pnpm db:preview --reset && pnpm --filter @dental/web build && pnpm start:api",
+    "preview:docker": "docker compose -f compose.preview.yml up --build",
+    "web:dev": "pnpm --filter @dental/web dev",
+    "test:e2e": "pnpm --filter @dental/web test:e2e",
+    "start:api": "pnpm --filter @dental/api start",
+    "try:api": "pnpm --filter @dental/api try"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.5",
+    "eslint": "10.13.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.2",
+    "vitest": "5.0.5"
+  }
+}

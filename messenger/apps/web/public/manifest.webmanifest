@@ -1,0 +1,12 @@
+{
+  "id": "/messenger/",
+  "name": "닥터함치과",
+  "short_name": "닥터함치과",
+  "lang": "ko",
+  "start_url": "/messenger/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F8FB",
+  "theme_color": "#1E2A4A",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

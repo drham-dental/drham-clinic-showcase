@@ -1,0 +1,6 @@
+# 보고서 꺼짐(기본). /reports 는 포털 화면으로 떨어지지 않게 404.
+# handle 은 인자를 하나만 받는다. 여러 경로는 path 매처로 묶는다.
+@reports path /reports*
+handle @reports {
+	respond "없는 주소입니다." 404
+}

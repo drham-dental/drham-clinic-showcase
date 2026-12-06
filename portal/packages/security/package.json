@@ -1,0 +1,15 @@
+{
+  "name": "@dental/security",
+  "version": "0.1.0",
+  "private": true,
+  "description": "비밀번호·PIN 해시(argon2id), OTP(TOTP), 토큰·암호화 도우미 — 서버와 가짜 데이터 스크립트가 함께 씀",
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./pin-rules": "./src/pin-rules.ts" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "2.2.1"
+  }
+}

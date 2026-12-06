@@ -1,0 +1,35 @@
+# 미리보기(가짜 데이터) 한 번에 켜기 — 원장님 확인용·미리보기 배포(Grok Build)용.
+#   docker compose -f compose.preview.yml up --build
+# 그다음 브라우저에서 http://localhost:3000 (첫 화면에서 '원장 PC로 보기' → admin / 12345)
+# 켤 때마다 가짜 데이터 DB를 새로 만든다(바꾼 내용은 다시 켜면 초기화). 실제 직원 정보는 넣지 않는다.
+# 운영 서버 설정이 아니다(운영은 ToDo 7장 install.sh).
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: devonly
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: preview
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # 미리보기 DB를 만드는 관리자 접속(개발 전용 고정 비밀번호)
+      DATABASE_ADMIN_URL: postgres://postgres:devonly@db:5432/postgres
+      # 서버가 쓰는 접속(이름이 dental_preview가 아니면 서버가 켜지지 않는다)
+      PREVIEW_DATABASE_URL: postgres://app_login:dev-only-app-login@db:5432/dental_preview
+      HOST: 0.0.0.0
+      PORT: "3000"
+      LOG_LEVEL: ${LOG_LEVEL:-warn}
+      # http://(localhost 아닌 주소)로 볼 때만 0. https 미리보기 주소나 localhost는 1 그대로
+      PREVIEW_COOKIE_SECURE: ${PREVIEW_COOKIE_SECURE:-1}
+    ports:
+      - "${PREVIEW_PORT:-3000}:3000"

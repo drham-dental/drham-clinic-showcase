@@ -1,0 +1,10 @@
+# 대기실 대기 순번 하루 지우기(2026-10-24 메신저 합의). 전부 지움, 여러 번 돌려도 같음
+[Unit]
+Description=치과 서버 대기 순번 하루 지우기
+After=dental.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/dental/ops/queue-purge.sh
+TimeoutStartSec=5min
+Nice=10

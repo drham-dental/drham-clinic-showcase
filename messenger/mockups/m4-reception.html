@@ -1,0 +1,71 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><style>
+:root{--n9:#1e2a4a;--n6:#4a5f9e;--n50:#eef1f8;--n100:#e3e7f2;--bg:#f7f8fb;--s:#fff;--s2:#f2f4f8;--t2:#5b6478;--b:#e4e7ef;--bi:#d3d8e4;--am:#d9822b}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans CJK KR",sans-serif;background:var(--bg);color:var(--n9);height:100vh;display:flex;flex-direction:column}
+.top{background:var(--n9);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px}.top b{font-size:19px;margin-right:auto}.top .k{background:rgba(255,255,255,.14);border-radius:999px;padding:3px 12px;font-size:13px}
+.sc{display:flex;gap:10px;padding:10px 10px 0}.sc span{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:10px 22px;font-weight:700;font-size:17px}.sc i{font-style:normal;background:var(--n50);color:var(--n9);border-radius:999px;padding:1px 8px;margin-left:6px;font-size:13px}
+.mid{flex:1;min-height:0;display:grid;gap:10px;padding:10px}
+.p{background:var(--s);border:1px solid var(--b);border-radius:10px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}.col .p.all{flex:0 0 40%}.col .p.mine{flex:1}
+h2{margin:0;font-size:18px;padding:10px 14px;border-bottom:1px solid var(--b);display:flex;gap:8px;align-items:center}h2 small{margin-left:auto;font-size:12px;color:var(--t2);font-weight:400}
+ul{list-style:none;margin:0;padding:6px 10px;flex:1;overflow:hidden}li{display:flex;align-items:center;gap:10px;padding:9px 8px;border-bottom:1px solid var(--s2);font-size:17px}
+li.new{border-left:3px solid var(--am);background:#fcfcfe}.dot{width:8px;height:8px;border-radius:50%;background:var(--am)}.ck{width:30px;height:30px;border:2px solid var(--n6);border-radius:7px;flex:none}
+li.done{color:var(--t2)}li.done .ck{background:var(--n100);border-color:var(--n100)}.who{margin-left:auto;font-size:13px;color:var(--t2)}.tag{background:var(--n50);border-radius:6px;padding:2px 8px;font-size:14px;font-weight:700}
+.n{width:28px;color:var(--t2);font-weight:700}
+.bar{border-top:1px solid var(--b);padding:8px 10px;background:var(--s2)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.c{border:1px solid var(--bi);background:#fff;border-radius:999px;padding:4px 12px;font-size:14px}.c.on{background:var(--n6);color:#fff;border-color:var(--n6)}
+.in{display:flex;gap:8px}.in div{flex:1;background:#fff;border:1px solid var(--bi);border-radius:8px;padding:8px 10px;color:var(--t2);font-size:15px}.in b{background:var(--n6);color:#fff;border-radius:8px;padding:8px 14px;font-size:15px}
+.chat{display:grid;grid-template-rows:auto 1fr auto}.room{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--s2)}.av{width:34px;height:34px;border-radius:50%;background:var(--n100);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.room p{margin:0;font-size:15px}.room small{color:var(--t2);font-size:13px}.room .u{margin-left:auto;background:var(--n9);color:#fff;border-radius:999px;padding:0 8px;font-size:12px;height:20px}
+.big li{font-size:21px;padding:12px 8px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;min-height:0}.dc{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--b)}.dc:last-child{border-right:0}
+.dh{padding:8px 12px;font-weight:700;font-size:17px;background:var(--n50);display:flex;align-items:center;gap:8px}.dh.k2{background:#dde2ee}.dh small{margin-left:auto;font-weight:400;font-size:12px;color:var(--t2)}
+.on2{font-size:12px;background:#fff;border:1px solid var(--bi);border-radius:999px;padding:1px 8px;font-weight:400}
+.snd{margin-left:auto;flex:none;border:1px solid var(--n6);color:var(--n6);background:#fff;border-radius:8px;padding:5px 9px;font-size:14px;font-weight:700;white-space:nowrap}
+li{min-width:0}li .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dsel{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:13px;color:var(--t2)}
+.toast{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--n9);color:#fff;border-radius:12px;padding:14px 18px;font-size:19px;display:flex;gap:18px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.toast b{background:#fff;color:var(--n9);border-radius:8px;padding:6px 14px}.toast small{color:#c9d0e2;font-size:14px}
+li.moved{background:#eef1f8;border-left:3px solid var(--am)}
+.dim{opacity:.35}
+
+.rc{border:1px solid var(--b);border-left:3px solid var(--am);border-radius:10px;margin:8px 10px;padding:10px 12px;background:#fff}
+.rc .nm{font-size:21px;font-weight:700}.rc .nt{font-size:18px;color:var(--n9);margin-left:8px}.rc .tm{float:right;font-size:13px;color:var(--t2)}
+.cb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cb span{min-width:62px;text-align:center;border:2px solid var(--n6);color:var(--n6);border-radius:10px;padding:10px 6px;font-size:19px;font-weight:700}
+.cb span.hit{background:var(--n6);color:#fff}
+.hint{font-size:12px;color:var(--t2);background:var(--n50);border-radius:999px;padding:2px 9px;font-weight:400}
+.hd{color:var(--t2);font-size:22px;cursor:grab;flex:none}.ar{display:flex;gap:4px;margin-left:auto;flex:none}.ar span{width:40px;height:36px;border:1px solid var(--bi);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;background:#fff}
+li.drag{box-shadow:0 8px 22px rgba(30,42,74,.25);background:#fff;transform:scale(.985) rotate(-.3deg);border-left:3px solid var(--am)}
+li.gap{height:52px;border:2px dashed var(--n200,#c9d0e2);border-radius:8px;background:var(--n50)}
+.big-in{font-size:22px;padding:14px!important}
+.fl{display:flex;gap:26px;align-items:stretch;padding:30px 40px;height:100%}.st{flex:1;background:#fff;border:1px solid var(--b);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.st h3{margin:0;font-size:24px}.st .no{width:44px;height:44px;border-radius:50%;background:var(--n9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+.st p{margin:0;font-size:17px;color:var(--t2);line-height:1.5}.arw{align-self:center;font-size:40px;color:var(--n6)}.tap{background:var(--n50);border-radius:8px;padding:8px 12px;font-weight:700;font-size:16px}
+.rc.on{outline:3px solid #f59e0b;background:#fffbeb}.wt{background:#fffbeb;border-bottom:1px solid var(--b);padding:8px 12px}.wt h3{margin:0 0 6px;font-size:17px;display:flex;gap:8px;align-items:center}.wt h3 em{font-style:normal;font-weight:400;font-size:13px;color:var(--t2)}.wl{display:flex;flex-wrap:wrap;gap:6px}.wl .rc{flex:0 0 auto;margin:0}.crow{margin-top:8px}
+.rc{max-width:100%;min-width:0;box-sizing:border-box}.rc .l1{display:flex;align-items:baseline;min-width:0;white-space:nowrap}.rc .nm{flex:none}.rc .nt{overflow:hidden;text-overflow:ellipsis;min-width:0}.rc .tm{float:none;display:block;margin-top:2px;font-size:13px;color:var(--t2)}.wl .rc{max-width:calc(50% - 3px)}
+</style><body><div class="top"><b>닥터함치과 메신저</b><span class="k" id="k"></span><span>10:42</span></div>
+<div class="sc"><span>연차</span><span>재고<i>부족 2</i></span></div><div class="mid" id="m"></div><script>
+const k=location.hash.slice(1),m=document.getElementById('m'),K=document.getElementById('k');
+const W=[['홍길동','2차프렙 스캔','10:38'],['김철수','크라운 세팅','10:35'],['이영희','신경치료 2회차','10:31']];
+const chat=`<section class="p chat"><h2>💬 대화<small>3</small></h2><div>${[['원','원장실','5번 체어 준비됐나요?',2],['진','진료실','석션 교체 완료',0],['기','기공실','임시치아 4시 완료 예정',0],['전','전체방','점심 교대 12:30',0]].map(([a,n,t,u])=>`<div class="room"><span class="av">${a}</span><div><p><b>${n}</b></p><small>${t}</small></div>${u?`<span class="u">${u}</span>`:''}</div>`).join('')}</div><div class="bar"><div class="in"><div>메시지 입력</div><b>보내기</b></div></div></section>`;
+function card([n,t,tm],on){return `<div class="rc${on?' on':''}"><div class="l1"><span class="nm">${n}</span><span class="nt">${t}</span></div><div class="tm">접수 ${tm}</div></div>`}
+function chairs(hit){return `<div class="cb crow">${['1','2','3','4','5','6','7','수술실'].map(c=>`<span class="${c==hit?'hit':''}">${c}</span>`).join('')}</div>`}
+function wait(sel,hit){return `<div class="wt"><h3>⏳ 접수 대기 <small>${W.length}명</small>${sel?'<em>체어를 누르면 배정 · 다시 누르거나 Esc = 취소</em>':'<em>환자를 누른 뒤 체어</em>'}</h3><div class="wl">${W.map((w,i)=>card(w,sel&&i==0)).join('')}</div>${sel?chairs(hit):''}</div>`}
+const R=[['3번','2차프렙 스캔'],['5번','마취 → 발치'],['수술실','임플란트 체크'],['1번','크라운 세팅']];
+function rli(i,[t,x],cls=''){return `<li class="${cls}"><span class="hd">⠿</span><span class="n">${i}</span><span class="ck"></span><span class="tag">${t}</span><span class="tx">${x}</span><span class="ar"><span>↑</span><span>↓</span></span></li>`}
+if(k=='desk'){K.textContent='데스크 PC · 접수 — 접수 입력 + 접수 대기';m.style.gridTemplateColumns='minmax(260px,.7fr) 1.6fr';
+m.innerHTML=chat+`<section class="p"><h2>🧾 접수 <span class="hint">🔒 환자 이름은 오늘만 보관 · 자정 삭제</span><small>대기 3</small></h2>
+<div class="bar" style="border-top:0;border-bottom:1px solid var(--b)"><div class="in"><div class="big-in" style="flex:.45;color:var(--n9)">홍길동</div><div class="big-in">2차프렙 스캔</div><b style="font-size:20px;padding:14px 22px">접수 ↵</b></div>
+<div style="font-size:13px;color:var(--t2);margin-top:6px">이름 → Tab → 내용 → Enter · 이름은 단어 칩에 저장되지 않음 (내용 단어만 칩 학습)</div><div class="chips" style="margin-top:6px"><span class="c">2차프렙</span><span class="c">크라운</span><span class="c">스캔</span><span class="c">신경치료</span><span class="c">발치</span></div></div>
+<h2 style="font-size:16px;border-bottom:0">⏳ 접수 대기 <small>진료실·체어·원장 PC에 보임</small></h2><div style="overflow:hidden">${W.map(w=>card(w,0)).join('')}</div>
+<h2 style="font-size:16px;border-top:1px solid var(--b)">✓ 체어 배정됨<small>2</small></h2><ul><li class="done"><span class="tag">2번</span>박민수 본뜨기<span class="who">10:20 진료실</span></li></ul></section>`}
+if(k=='room'||k=='select'){const sel=k=='select';K.textContent=sel?'진료실 PC · 환자 카드 1탭 → 체어 한 줄 → 체어 1탭':'진료실 PC · 동선 칸 맨 위에 접수 대기 | 할 일 | 대화';m.style.gridTemplateColumns='1.5fr minmax(220px,.6fr) minmax(240px,.6fr)';
+m.innerHTML=`<section class="p big"><h2>🦷 원장 동선<small>⠿ 끌기 · ↑↓</small></h2>${wait(sel,sel?'3':'')}<ul>${R.map((r,i)=>rli(i+1,r)).join('')}${sel?'':rli(5,['3번','<b>박민수</b> · 본뜨기'],'new')}</ul></section>
+<section class="p"><h2>📋 할 일<small>2</small></h2><ul><li>석션 팁 보충</li><li>3번 체어 소독</li></ul></section>`+chat}
+if(k=='reorder'){K.textContent='확대 · 동선 순서 조절 (끌기 또는 ↑↓)';m.style.gridTemplateColumns='1fr';
+m.innerHTML=`<section class="p big"><h2>🦷 원장 동선<small>⠿ 를 끌어서 놓기 · 또는 ↑ ↓ 1탭에 한 칸</small></h2><ul>${rli(1,R[0])}<li class="gap"></li>${rli('↕',['3번','홍길동 · 2차프렙 스캔'],'drag')}${rli(2,R[1])}${rli(3,R[2])}${rli(4,R[3])}</ul>
+<div style="padding:10px 16px;font-size:17px;color:var(--t2)">놓으면 모든 PC에 바로 반영 · 아래 토스트에서 되돌리기 5초</div></section>`}
+if(k=='flow'){K.textContent='흐름 · 접수 → 체어 배정 → 순서 조절';m.style.display='block';
+m.innerHTML=`<div class="fl"><div class="st"><div class="no">1</div><h3>데스크: 접수</h3>${card(W[0],0)}<p>이름 + 짧은 내용 입력 후 Enter.<br>접수 대기 목록에 바로 올라감.</p><span class="tap">입력 2칸 + Enter 1회</span></div><div class="arw">→</div>
+<div class="st"><div class="no">2</div><h3>진료실·체어·원장·데스크: 환자 → 체어</h3>${card(W[0],1)}${chairs('3')}<p>환자 카드를 누르면 체어 한 줄이 나옴 → 체어를 누르면 원장 동선 맨 아래에 등록.<br>2인 진료일엔 체어 기본 의사 열로 들어감.</p><span class="tap">2탭 (+5초 되돌리기)</span></div><div class="arw">→</div>
+<div class="st"><div class="no">3</div><h3>순서 조절</h3><ul style="padding:0;flex:none">${rli(1,R[0])}${rli(2,['3번','홍길동 · 2차프렙'],'new')}</ul><p>⠿ 끌기 또는 ↑↓ 한 칸씩.<br>자정에 이름과 함께 모두 삭제.</p><span class="tap">한 칸당 1탭</span></div></div>`}
+</script></body></html>

@@ -1,0 +1,21 @@
+{
+  "name": "@messenger/db",
+  "version": "0.2.27",
+  "private": true,
+  "description": "개발·테스트용 DB 준비(포털 스키마 사본 적용)와 가짜 데이터 시드. 운영 DB에는 쓰지 않는다.",
+  "type": "module",
+  "scripts": {
+    "reset": "tsx scripts/reset-dev-db.ts",
+    "seed:fake": "tsx scripts/seed-fake.ts",
+    "typecheck": "tsc --noEmit",
+    "test:db": "vitest run",
+    "dev:session": "tsx scripts/dev-session.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.0.5"
+  }
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=치과 서버 자동 출석 1분 타이머
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

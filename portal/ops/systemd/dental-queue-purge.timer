@@ -1,0 +1,14 @@
+# 매일 23:59(서울) 대기 순번 전부 지우기, 00:05에 한 번 더(원장 동선 지난 날짜 지우기, 0031). Persistent는 끔 — 꺼져 있다 아침에 켜질 때 돌면 그날 대기 순번을 지우기 때문.
+# 꺼져 있던 날의 지난 기록은 메신저 앱이 시작할 때 '오늘 이전' 것을 지운다. 설치 직후 기본으로 켜짐
+[Unit]
+Description=치과 서버 대기 순번 하루 지우기 타이머(매일 23:59·00:05)
+
+[Timer]
+OnCalendar=*-*-* 23:59:00 Asia/Seoul
+# 자정 직후 회차(0031 원장 동선 지난 날짜·끝난 할 일 7일·자주 쓰는 말 14일 지움). 대기 순번은 이때도 전부 지움(밤사이 비어 있음)
+OnCalendar=*-*-* 00:05:00 Asia/Seoul
+Persistent=false
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

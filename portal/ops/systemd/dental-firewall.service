@@ -1,0 +1,15 @@
+# 방화벽(ToDo 7.3): /etc/dental/firewall.nft의 'inet dental' 표만 넣고 뺀다(Docker 규칙·다른 표는 건드리지 않음)
+[Unit]
+Description=치과 서버 방화벽(들어오기·나가기 허용 목록)
+DefaultDependencies=no
+Before=network-pre.target docker.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/dental/firewall.nft
+ExecStop=/usr/sbin/nft delete table inet dental
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+{
+  "name": "@dental/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "입력 검증 스키마·공통 타입 (화면과 서버가 함께 씀)",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

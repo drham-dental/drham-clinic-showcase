@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><style>
+:root{--n9:#1e2a4a;--n6:#4a5f9e;--n50:#eef1f8;--n100:#e3e7f2;--bg:#f7f8fb;--s:#fff;--s2:#f2f4f8;--t2:#5b6478;--b:#e4e7ef;--bi:#d3d8e4;--am:#d9822b}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans CJK KR",sans-serif;background:var(--bg);color:var(--n9);height:100vh;display:flex;flex-direction:column}
+.top{background:var(--n9);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px}.top b{font-size:19px;margin-right:auto}.top .k{background:rgba(255,255,255,.14);border-radius:999px;padding:3px 12px;font-size:13px}
+.sc{display:flex;gap:10px;padding:10px 10px 0}.sc span{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:10px 22px;font-weight:700;font-size:17px}.sc i{font-style:normal;background:var(--n50);color:var(--n9);border-radius:999px;padding:1px 8px;margin-left:6px;font-size:13px}
+.mid{flex:1;min-height:0;display:grid;gap:10px;padding:10px}
+.p{background:var(--s);border:1px solid var(--b);border-radius:10px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}.col .p.all{flex:0 0 40%}.col .p.mine{flex:1}
+h2{margin:0;font-size:18px;padding:10px 14px;border-bottom:1px solid var(--b);display:flex;gap:8px;align-items:center}h2 small{margin-left:auto;font-size:12px;color:var(--t2);font-weight:400}
+ul{list-style:none;margin:0;padding:6px 10px;flex:1;overflow:hidden}li{display:flex;align-items:center;gap:10px;padding:9px 8px;border-bottom:1px solid var(--s2);font-size:17px}
+li.new{border-left:3px solid var(--am);background:#fcfcfe}.dot{width:8px;height:8px;border-radius:50%;background:var(--am)}.ck{width:30px;height:30px;border:2px solid var(--n6);border-radius:7px;flex:none}
+li.done{color:var(--t2)}li.done .ck{background:var(--n100);border-color:var(--n100)}.who{margin-left:auto;font-size:13px;color:var(--t2)}.tag{background:var(--n50);border-radius:6px;padding:2px 8px;font-size:14px;font-weight:700}
+.n{width:28px;color:var(--t2);font-weight:700}
+.bar{border-top:1px solid var(--b);padding:8px 10px;background:var(--s2)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.c{border:1px solid var(--bi);background:#fff;border-radius:999px;padding:4px 12px;font-size:14px}.c.on{background:var(--n6);color:#fff;border-color:var(--n6)}
+.in{display:flex;gap:8px}.in div{flex:1;background:#fff;border:1px solid var(--bi);border-radius:8px;padding:8px 10px;color:var(--t2);font-size:15px}.in b{background:var(--n6);color:#fff;border-radius:8px;padding:8px 14px;font-size:15px}
+.chat{display:grid;grid-template-rows:auto 1fr auto}.room{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--s2)}.av{width:34px;height:34px;border-radius:50%;background:var(--n100);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.room p{margin:0;font-size:15px}.room small{color:var(--t2);font-size:13px}.room .u{margin-left:auto;background:var(--n9);color:#fff;border-radius:999px;padding:0 8px;font-size:12px;height:20px}
+.big li{font-size:21px;padding:12px 8px}
+</style><body><div class="top"><b>닥터함치과 메신저</b><span class="k" id="k"></span><span>10:42</span></div>
+<div class="sc"><span>연차</span><span>재고<i>부족 2</i></span></div><div class="mid" id="m"></div>
+<script>
+const K={chair:['체어 PC · 3번 체어','대화 | 동선','minmax(320px,36%) 1fr',['chat','rounds'],1],
+room:['진료실 PC · 진료실 중앙','동선 | 할 일 | 대화','1.15fr 1fr minmax(300px,.85fr)',['rounds','tasks','chat'],0],
+desk:['데스크 PC · 접수','대화 | 할 일 | 동선','minmax(300px,.9fr) 1.2fr .95fr',['chat','tasks','rounds'],0],
+lab:['기공사 PC · 기공실','대화 | 할 일','minmax(320px,.9fr) 1.3fr',['chat','tasks'],0],
+owner:['원장 PC · 원장실','동선(넓게) | 할 일 | 대화','1.5fr 1fr minmax(300px,.8fr)',['rounds','tasks','chat'],1]};
+const me={chair:'',room:'진료실',desk:'데스크',lab:'기공사',owner:'원장'};
+const k=location.hash.slice(1);const [lab,ord,cols,ps,big]=K[k];document.getElementById('k').textContent=lab+' — '+ord;
+const m=document.getElementById('m');m.style.gridTemplateColumns=cols;
+const rounds=`<section class="p ${big?'big':''}"><h2>🦷 원장 동선<small>자정에 지움 · ⚙</small></h2><ul>
+<li><span class="n">1</span><span class="ck"></span><span class="tag">3번</span>2차프렙 스캔</li><li><span class="n">2</span><span class="ck"></span><span class="tag">5번</span>마취 → 발치</li>
+<li><span class="n">3</span><span class="ck"></span><span class="tag">수술실</span>임플란트 체크</li><li><span class="n">4</span><span class="ck"></span><span class="tag">1번</span>크라운 세팅</li>
+<li class="done"><span class="n">✓</span><span class="ck"></span><span class="tag">2번</span>본뜨기</li></ul>
+<div class="bar"><div class="chips">${['1번','2번','3번','4번','5번','6번','7번','수술실'].map((c,i)=>`<span class="c ${i==2?'on':''}">${c}</span>`).join('')}</div>
+<div class="chips"><span class="c">2차프렙</span><span class="c">임플란트</span><span class="c">발치</span><span class="c">마취</span><span class="c">본뜨기</span></div>
+<div class="in"><div>진료 내용 (Enter 로 추가)</div><b>추가 ↵</b></div></div></section>`;
+const mine={room:[['석션 팁 보충','데스크',1],['4번 체어 소독','원장',0]],desk:[['가 환자 다음 예약 전화','원장',1],['택배 접수','진료실',0]],lab:[['임시치아 2개 (5번)','원장',1],['모델 트리밍','진료실',0]],owner:[['기공물 도착 확인','기공사',1],['카드 단말기 점검','데스크',0]]};
+const tasks=`<div class="col"><section class="p all"><h2>📢 전체 할 일·공지<small>모든 자리</small></h2><ul>
+<li><span>📌</span>11월 2일 오후 진료 단축<span class="who">공지</span></li><li class="new"><span class="ck"></span><span class="dot"></span>오후 6시 소독기 점검<span class="who">원장실</span></li></ul></section>
+<section class="p mine"><h2>🙋 ${me[k]} 할 일<small>보낸 것 1 · 완료 0</small></h2><ul>${(mine[k]||[]).map(([t,f,n])=>`<li class="${n?'new':''}"><span class="ck"></span>${n?'<span class="dot"></span>':''}${t}<span class="who">${f}</span></li>`).join('')}
+<li class="done"><span class="ck"></span>재료 주문서 확인<span class="who">완료 · 데스크</span></li></ul>
+<div class="bar"><div class="chips"><span style="color:var(--t2);font-size:13px">보내기 →</span>${['전체','원장','기공사','데스크','진료실'].filter(t=>t!==me[k]).map((t,i)=>`<span class="c ${i==1?'on':''}">${t}</span>`).join('')}</div><div class="in"><div>짧게 적고 Enter</div><b>보내기 ↵</b></div></div></section></div>`;
+const chat=`<section class="p chat"><h2>💬 대화<small>3</small></h2><div>${[['원','원장실','5번 체어 준비됐나요?',2],['데','데스크','가 환자 도착했습니다',1],['진','진료실','석션 교체 완료',0],['기','기공실','임시치아 4시 완료 예정',0],['전','전체방','점심 교대 12:30',0]].map(([a,n,t,u])=>`<div class="room"><span class="av">${a}</span><div><p><b>${n}</b></p><small>${t}</small></div>${u?`<span class="u">${u}</span>`:''}</div>`).join('')}</div>
+<div class="bar"><div class="in"><div>메시지 입력</div><b>보내기</b></div></div></section>`;
+m.innerHTML=ps.map(p=>({rounds,tasks,chat})[p]).join('');
+</script></body></html>

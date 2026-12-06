@@ -1,0 +1,11 @@
+# 호스트에서만 공식 공휴일을 받아 둔다. 앱 컨테이너는 나가지 않는다.
+[Unit]
+Description=치과 서버 공식 공휴일 받아 오기
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/dental/ops/holiday-fetch.sh
+Nice=10
+TimeoutStartSec=10min

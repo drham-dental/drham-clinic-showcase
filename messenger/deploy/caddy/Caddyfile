@@ -1,0 +1,13 @@
+# 개발용 Caddy: 원내 HTTPS(내부 인증서)를 흉내 낸다. 운영에서는 포털 Caddyfile 에 deploy/portal/Caddyfile.messenger 조각을 넣는다.
+{
+	admin off
+}
+
+{$CADDY_SITE_ADDRESS} {
+	tls internal
+
+	import Caddyfile.messenger
+
+	# 개발용에는 포털이 없으므로 첫 주소는 메신저로 보낸다
+	redir / /messenger/ 302
+}

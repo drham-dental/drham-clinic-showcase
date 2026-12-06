@@ -1,0 +1,13 @@
+# 호스트 감시: 서버 상태를 모아, 직전과 다르거나 60분이 지났거나 원장이 화면을 열었을 때만 ops.health_snapshot 에 한 줄.
+# install.sh 가 /etc/systemd/system 에 복사한다. 30분 타이머·경로 단위·켤 때 한 번이 이 서비스를 부른다.
+[Unit]
+Description=치과 서버 감시(상태 기록)
+After=dental.service
+# 경로 단위가 잠깐 겹쳐 다시 켜져도 폭주하지 않게
+StartLimitIntervalSec=60
+StartLimitBurst=8
+
+[Service]
+Type=oneshot
+ExecStart=/opt/dental/ops/ops-agent.sh
+Nice=10

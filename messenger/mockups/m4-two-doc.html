@@ -1,0 +1,64 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><style>
+:root{--n9:#1e2a4a;--n6:#4a5f9e;--n50:#eef1f8;--n100:#e3e7f2;--bg:#f7f8fb;--s:#fff;--s2:#f2f4f8;--t2:#5b6478;--b:#e4e7ef;--bi:#d3d8e4;--am:#d9822b}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans CJK KR",sans-serif;background:var(--bg);color:var(--n9);height:100vh;display:flex;flex-direction:column}
+.top{background:var(--n9);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px}.top b{font-size:19px;margin-right:auto}.top .k{background:rgba(255,255,255,.14);border-radius:999px;padding:3px 12px;font-size:13px}
+.sc{display:flex;gap:10px;padding:10px 10px 0}.sc span{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:10px 22px;font-weight:700;font-size:17px}.sc i{font-style:normal;background:var(--n50);color:var(--n9);border-radius:999px;padding:1px 8px;margin-left:6px;font-size:13px}
+.mid{flex:1;min-height:0;display:grid;gap:10px;padding:10px}
+.p{background:var(--s);border:1px solid var(--b);border-radius:10px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}.col .p.all{flex:0 0 40%}.col .p.mine{flex:1}
+h2{margin:0;font-size:18px;padding:10px 14px;border-bottom:1px solid var(--b);display:flex;gap:8px;align-items:center}h2 small{margin-left:auto;font-size:12px;color:var(--t2);font-weight:400}
+ul{list-style:none;margin:0;padding:6px 10px;flex:1;overflow:hidden}li{display:flex;align-items:center;gap:10px;padding:9px 8px;border-bottom:1px solid var(--s2);font-size:17px}
+li.new{border-left:3px solid var(--am);background:#fcfcfe}.dot{width:8px;height:8px;border-radius:50%;background:var(--am)}.ck{width:30px;height:30px;border:2px solid var(--n6);border-radius:7px;flex:none}
+li.done{color:var(--t2)}li.done .ck{background:var(--n100);border-color:var(--n100)}.who{margin-left:auto;font-size:13px;color:var(--t2)}.tag{background:var(--n50);border-radius:6px;padding:2px 8px;font-size:14px;font-weight:700}
+.n{width:28px;color:var(--t2);font-weight:700}
+.bar{border-top:1px solid var(--b);padding:8px 10px;background:var(--s2)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.c{border:1px solid var(--bi);background:#fff;border-radius:999px;padding:4px 12px;font-size:14px}.c.on{background:var(--n6);color:#fff;border-color:var(--n6)}
+.in{display:flex;gap:8px}.in div{flex:1;background:#fff;border:1px solid var(--bi);border-radius:8px;padding:8px 10px;color:var(--t2);font-size:15px}.in b{background:var(--n6);color:#fff;border-radius:8px;padding:8px 14px;font-size:15px}
+.chat{display:grid;grid-template-rows:auto 1fr auto}.room{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--s2)}.av{width:34px;height:34px;border-radius:50%;background:var(--n100);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.room p{margin:0;font-size:15px}.room small{color:var(--t2);font-size:13px}.room .u{margin-left:auto;background:var(--n9);color:#fff;border-radius:999px;padding:0 8px;font-size:12px;height:20px}
+.big li{font-size:21px;padding:12px 8px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;min-height:0}.dc{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--b)}.dc:last-child{border-right:0}
+.dh{padding:8px 12px;font-weight:700;font-size:17px;background:var(--n50);display:flex;align-items:center;gap:8px}.dh.k2{background:#dde2ee}.dh small{margin-left:auto;font-weight:400;font-size:12px;color:var(--t2)}
+.on2{font-size:12px;background:#fff;border:1px solid var(--bi);border-radius:999px;padding:1px 8px;font-weight:400}
+.snd{margin-left:auto;flex:none;border:1px solid var(--n6);color:var(--n6);background:#fff;border-radius:8px;padding:5px 9px;font-size:14px;font-weight:700;white-space:nowrap}
+li{min-width:0}li .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dsel{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:13px;color:var(--t2)}
+.toast{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--n9);color:#fff;border-radius:12px;padding:14px 18px;font-size:19px;display:flex;gap:18px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.toast b{background:#fff;color:var(--n9);border-radius:8px;padding:6px 14px}.toast small{color:#c9d0e2;font-size:14px}
+li.moved{background:#eef1f8;border-left:3px solid var(--am)}
+.dim{opacity:.35}
+</style><body style="position:relative"><div class="top"><b>닥터함치과 메신저</b><span class="k" id="k"></span><span>10:42</span></div>
+<div class="sc"><span>연차</span><span>재고<i>부족 2</i></span></div><div class="mid" id="m"></div>
+<script>
+const k=location.hash.slice(1);
+const A=[['3번','2차프렙 스캔'],['5번','마취 → 발치'],['수술실','임플란트 체크'],['1번','크라운 세팅']];
+const B=[['6번','근관치료 2회차'],['2번','레진 충전'],['7번','근관 와동 확인']];
+function li(n,[t,x],to,cls=''){return `<li class="${cls}"><span class="n">${n}</span><span class="ck"></span><span class="tag">${t}</span><span class="tx">${x}</span><span class="snd">→ ${to}</span></li>`}
+function col(name,cls,items,to,done,mine,extra=''){return `<div class="dc"><div class="dh ${cls}">${name}<span class="on2">${mine?'이 PC':'출근 09:02'}</span><small>${items.length}건</small></div><ul>${items.map((it,i)=>li(i+1,it,to)).join('')}${extra}${done?`<li class="done"><span class="n">✓</span><span class="ck"></span><span class="tag">${done[0]}</span><span class="tx">${done[1]}</span></li>`:''}</ul></div>`}
+function bar(def){return `<div class="bar"><div class="dsel">추가할 곳 →<span class="c ${def==0?'on':''}">함원장</span><span class="c ${def==1?'on':''}">보존과 김원장</span></div><div class="chips">${['1번','2번','3번','4번','5번','6번','7번','수술실'].map((c,i)=>`<span class="c ${i==2?'on':''}">${c}</span>`).join('')}</div>
+<div class="chips"><span class="c">2차프렙</span><span class="c">근관치료</span><span class="c">발치</span><span class="c">마취</span><span class="c">레진</span></div><div class="in"><div>진료 내용 (Enter 로 추가)</div><b>추가 ↵</b></div></div>`}
+function rounds(big,def,shortTo){const a=shortTo?'김원장':'보존과 김원장',b=shortTo?'함원장':'함원장';
+return `<section class="p ${big?'big':''}"><h2>🦷 원장 동선 <span class="on2">2인 진료일</span><small>자정에 지움 · ⚙</small></h2><div class="two">
+${col('함원장','',A,a,['2번','본뜨기'],def==0)}${col('보존과 김원장','k2',B,b,['4번','신경치료 마무리'],def==1)}</div>${bar(def)}</section>`}
+const chat=`<section class="p chat"><h2>💬 대화<small>3</small></h2><div>${[['원','원장실','5번 체어 준비됐나요?',2],['데','데스크','가 환자 도착했습니다',1],['진','진료실','석션 교체 완료',0],['기','기공실','임시치아 4시 완료 예정',0],['전','전체방','점심 교대 12:30',0]].map(([a,n,t,u])=>`<div class="room"><span class="av">${a}</span><div><p><b>${n}</b></p><small>${t}</small></div>${u?`<span class="u">${u}</span>`:''}</div>`).join('')}</div><div class="bar"><div class="in"><div>메시지 입력</div><b>보내기</b></div></div></section>`;
+const tasks=`<div class="col"><section class="p all"><h2>📢 전체 할 일·공지<small>모든 자리</small></h2><ul><li><span>📌</span>11월 2일 오후 진료 단축<span class="who">공지</span></li><li class="new"><span class="ck"></span><span class="dot"></span>오후 6시 소독기 점검<span class="who">원장실</span></li></ul></section>
+<section class="p mine"><h2>🙋 ME 할 일<small>보낸 것 1</small></h2><ul><li class="new"><span class="ck"></span><span class="dot"></span>T1<span class="who">F1</span></li><li class="done"><span class="ck"></span>재료 주문서 확인<span class="who">완료 · 데스크</span></li></ul><div class="bar"><div class="in"><div>짧게 적고 Enter</div><b>보내기 ↵</b></div></div></section></div>`;
+const m=document.getElementById('m'),K=document.getElementById('k');
+if(k=='chair'){K.textContent='체어 PC · 3번 체어 — 대화 | 동선(2인)';m.style.gridTemplateColumns='minmax(300px,30%) 1fr';m.innerHTML=chat+rounds(1,0,1)}
+if(k=='owner'){K.textContent='원장 PC · 원장실 — 동선(2인, 넓게) | 할 일 | 대화';m.style.gridTemplateColumns='2fr .9fr minmax(260px,.7fr)';m.innerHTML=rounds(1,0,1)+tasks.replace('ME','원장').replace('T1','기공물 도착 확인').replace('F1','기공사')+chat}
+if(k=='desk'){K.textContent='데스크 PC · 접수 — 대화 | 할 일 | 동선(2인)';m.style.gridTemplateColumns='minmax(260px,.75fr) .95fr 1.6fr';m.innerHTML=chat+tasks.replace('ME','데스크').replace('T1','다음 예약 전화').replace('F1','원장')+rounds(0,0,1)}
+if(k=='send'){K.textContent='확대 · 다른 의사로 보내기 (1탭 + 되돌리기)';m.style.gridTemplateColumns='1fr';
+m.innerHTML=`<section class="p big"><h2>🦷 원장 동선 <span class="on2">2인 진료일</span><small>① "→ 김원장" 1탭 → 즉시 이동 + 5초 되돌리기</small></h2><div class="two">
+<div class="dc"><div class="dh">함원장<span class="on2">이 PC</span><small>3건</small></div><ul>${li(1,A[0],'김원장')}<li class="dim"><span class="n">2</span><span class="ck"></span><span class="tag">5번</span><span class="tx">마취 → 발치</span><span class="snd">이동됨</span></li>${li(3,A[2],'김원장')}${li(4,A[3],'김원장')}</ul></div>
+<div class="dc"><div class="dh k2">보존과 김원장<span class="on2">출근 09:02</span><small>4건</small></div><ul>${B.map((it,i)=>li(i+1,it,'함원장')).join('')}<li class="moved"><span class="n">4</span><span class="ck"></span><span class="tag">5번</span><span class="tx">마취 → 발치</span><span class="dot"></span><span class="snd">→ 함원장</span></li></ul></div></div></section>
+<div class="toast">↔ <span><b style="background:none;color:#fff;padding:0">5번 마취 → 발치</b> 를 보존과 김원장 동선으로 보냈어요 <small>(맨 아래에 추가)</small></span><b>되돌리기 5</b></div>`}
+if(k=='setting'){K.textContent='⚙ 설정 · 원장 동선';m.style.gridTemplateColumns='1fr';
+m.innerHTML=`<section class="p" style="max-width:820px;margin:0 auto;width:100%"><h2>⚙ 원장 동선 설정<small>원장 PC에서만 변경</small></h2><div style="padding:16px 20px;font-size:17px;display:flex;flex-direction:column;gap:16px">
+<div><b>주 원장</b><div style="margin-top:6px" class="in"><div style="color:var(--n9)">함원장 (고정)</div></div></div>
+<div><b>두 번째 의사</b> <small style="color:var(--t2)">— 직원 목록에서 선택. 이 분이 포털 출근을 찍은 날만 동선이 2개로 나뉩니다.</small>
+<ul style="border:1px solid var(--b);border-radius:8px;margin-top:8px;padding:0">
+<li><span class="ck"></span>선택 안 함 (항상 동선 1개)</li><li style="background:var(--n50)"><span class="ck" style="background:var(--n6);border-color:var(--n6)"></span><b>보존과 김원장</b><span class="who">의사 · 오늘 출근 09:02</span></li>
+<li><span class="ck"></span>위생사 박선생<span class="who">위생사</span></li><li><span class="ck"></span>데스크 이실장<span class="who">데스크</span></li></ul></div>
+<div><b>체어 PC 기본 추가 대상</b><div class="chips" style="margin-top:6px"><span class="c on">함원장</span><span class="c">보존과 김원장</span><span class="c">PC마다 따로</span></div></div>
+<div style="display:flex;gap:10px;justify-content:flex-end"><span class="c">취소</span><span class="c on" style="font-weight:700">저장</span></div></div></section>`}
+</script></body></html>

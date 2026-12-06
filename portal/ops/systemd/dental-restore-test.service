@@ -1,0 +1,11 @@
+# 월 1회 자동 복원 시험(ToDo 8.5): NAS 최신본을 임시 DB에 복원해 확인표 대조 → ops.restore_test
+[Unit]
+Description=치과 서버 월간 복원 시험
+After=dental.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/dental/ops/restore-test.sh
+TimeoutStartSec=3h
+Nice=10

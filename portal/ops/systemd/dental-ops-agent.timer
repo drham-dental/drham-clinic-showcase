@@ -1,0 +1,12 @@
+# 30분마다, 그리고 켠 뒤 2분. 상태가 같으면 ops-agent.sh 가 DB에 줄을 넣지 않는다.
+# 마지막 기록이 60분을 넘기면 한 줄은 넣어서 연결 상태 창(120분)이 비지 않게 한다.
+[Unit]
+Description=치과 서버 감시 30분 타이머
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=30min
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

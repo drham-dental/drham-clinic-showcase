@@ -1,0 +1,14 @@
+# 원내 메신저 켜짐(Caddyfile이 HTTPS 사이트 안에서 import). 메신저 저장소 deploy/portal/Caddyfile.messenger와 같은 규칙.
+# /messenger/api/internal*는 Caddyfile이 먼저 404로 막는다. 웹소켓(Upgrade)은 reverse_proxy가 그대로 넘긴다.
+# 메신저로 보낼지는 디코딩 전 원래 주소({http.request.uri})로 정한다 — /%6Dessenger/... 같은 인코딩된 앞부분은 포털로 간다.
+@messenger expression `{http.request.uri}.matches("^/messenger([/?]|$)")`
+handle @messenger {
+	header {
+		X-Frame-Options DENY
+	}
+	# 이중 안전장치: /messenger 아래 경로(? 앞)에 인코딩된 영문·숫자, %25(%), %2F(/), %5C(\), %2E(.)가 있으면 메신저까지 가지 않고 404.
+	# 메신저 앱도 막지만(63f38e5) 정상 화면·API는 이런 모양을 쓰지 않는다. 한글 등 그 밖의 인코딩과 ? 뒤 검색어는 그대로 넘긴다.
+	@messenger_encoded expression `{http.request.uri}.matches("^[^?]*%(?i:3[0-9]|4[1-9a-f]|5[0-9a]|6[1-9a-f]|7[0-9a]|25|2e|2f|5c)")`
+	respond @messenger_encoded "없는 주소입니다." 404
+	reverse_proxy messenger:3000
+}

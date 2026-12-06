@@ -1,0 +1,12 @@
+# NAS 백업(ToDo 8.1). 실패해도 다음 회차에 다시 — 결과는 ops.backup_run → 대시보드·원장 홈 경고
+[Unit]
+Description=치과 서버 NAS 백업
+After=dental.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/dental/ops/backup.sh --kind daily
+TimeoutStartSec=2h
+Nice=10
+IOSchedulingClass=idle

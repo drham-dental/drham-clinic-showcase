@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>시안 A — 연결 할 일 (가짜 데이터)</title>
+<style>
+  body { margin: 0; font-family: "Pretendard", "Noto Sans KR", sans-serif; background: #F7F8FB; color: #1E2A4A; }
+  .subnav { display: flex; gap: 18px; padding: 10px 20px; background: #fff; border-bottom: 1px solid #E4E7EF; font-weight: 700; }
+  .subnav b { border-bottom: 2px solid #1E2A4A; padding-bottom: 6px; }
+  .wrap { display: grid; grid-template-columns: 1fr 500px; min-height: 640px; }
+  .list { padding: 12px 16px; }
+  h3 { margin: 12px 0 8px; font-size: 13px; color: #5B6478; }
+  .card { display: flex; gap: 10px; background: #fff; border: 1px solid #E4E7EF; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .card.dim { opacity: 0.55; }
+  .ck { width: 22px; height: 22px; border: 2px solid #1E3A5F; border-radius: 6px; flex: none; }
+  .ck.off { border-color: #C5CCD4; }
+  .title { font-size: 16px; font-weight: 700; }
+  .chip { background: #F8EDD4; color: #8A5A12; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 700; margin-left: 8px; }
+  .steps { margin-top: 4px; font-size: 13px; }
+  .done { color: #6D7E99; font-weight: 700; }
+  .now { background: #E8A317; color: #fff; border-radius: 999px; padding: 1px 8px; font-weight: 700; }
+  .wait { color: #9AA3AD; }
+  .meta { color: #8B939C; font-size: 12px; margin-top: 4px; }
+  aside { background: #fff; border-left: 1px solid #E4E7EF; padding: 20px; }
+  .tl { list-style: none; padding: 0; }
+  .tl li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; margin-bottom: 16px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; }
+  .dot.d { background: #1E3A5F; }
+  .dot.n { background: #E8A317; }
+  .dot.w { border: 2px solid #C5CCD4; width: 8px; height: 8px; }
+  button.go { background: #1E3A5F; color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 700; }
+  button.memo { background: none; border: 0; color: #1E3A5F; font-weight: 700; margin-left: 8px; }
+</style>
+</head>
+<body>
+<nav class="subnav"><b>할 일</b><span>대화</span><span>공지</span></nav>
+<div class="wrap">
+  <div class="list">
+    <h3>내 차례 2</h3>
+    <article class="card">
+      <div class="ck"></div>
+      <div>
+        <div><span class="title">임플란트 픽스처</span><span class="chip">내 차례 · 주문하기</span></div>
+        <div class="steps"><span class="done">요청 ✓</span> › <span class="now">주문하기</span> › <span class="wait">수령확인하기</span></div>
+        <div class="meta">기공실이 요청 · 09:40</div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="ck"></div>
+      <div>
+        <div class="title">소독기 필터 점검</div>
+        <div class="meta">데스크이 요청 · 08:15</div>
+      </div>
+    </article>
+    <h3>다른 사람 차례 1</h3>
+    <article class="card dim">
+      <div class="ck off"></div>
+      <div>
+        <div class="title">임시치아 레진</div>
+        <div class="steps"><span class="done">요청 ✓</span> › <span class="done">기공물 준비 ✓</span> › <span class="now">도착, 장착 준비</span></div>
+        <div class="meta">기공실이 요청 · 어제 16:10</div>
+      </div>
+    </article>
+  </div>
+  <aside>
+    <div class="title">임플란트 픽스처</div>
+    <ul class="tl">
+      <li><span class="dot d"></span><div><b>기공실 · 요청</b><div class="meta">09:40 · 기공실</div><div class="meta">임플란트 픽스처</div></div></li>
+      <li><span class="dot n"></span><div><b>원장 · 주문하기</b><div style="margin-top:8px"><button class="go">✓ 주문하기 완료</button><button class="memo">메모 남기기</button></div></div></li>
+      <li><span class="dot w"></span><div><b>기공실 · 수령확인하기</b><div class="meta">대기</div></div></li>
+    </ul>
+  </aside>
+</div>
+</body>
+</html>

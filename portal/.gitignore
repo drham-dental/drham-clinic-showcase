@@ -1,0 +1,18 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+# 실제 비밀값·실제 데이터는 절대 저장소에 넣지 않습니다
+secrets*.env
+*.dump
+*.age
+# 미리보기 사진 폴더·화면 시험 결과
+.preview-data/
+apps/web/playwright-report/
+apps/web/test-results/
+# 파이썬 휠 꾸러미(실수로 올리지 않도록)
+*.whl
+__pycache__/
+*.pyc

@@ -1,0 +1,222 @@
+# 운영 이미지 만들기 (원내 서버 clinic-server, linux/amd64)
+# - 수동 실행(workflow_dispatch) 또는 v* 태그에서 돈다.
+# - 서버·화면 시험을 먼저 돌리고, 통과하면 이미지를 만들어 docker save 묶음(tar.gz)과 sha256 파일을 만든다.
+# - Actions 산출물(upload-artifact)은 쓰지 않는다. 조직 저장 한도(500MB)에 걸린다.
+# - 태그일 때는 이미지를 만든 잡에서 GitHub 릴리스를 만들고 묶음·sha256 을 자산으로 올린다.
+# - 태그를 지웠다 다시 달면 릴리스가 초안이 된다. 자산을 올리기 전에 공개해서, contents:read 인 GHCR 잡이 받을 수 있게 한다.
+# - 태그 없는 수동 실행은 빌드·스모크만 하고 올리지 않는다.
+# - GHCR 은 그 릴리스 자산을 받아 sha256 을 확인한 뒤 올린다(다시 빌드하지 않음).
+# - 받기 전에 out/ 을 비운다. 셀프호스트 러너가 직전 잡의 묶음을 남겨 두면 download 가 이미 있다며 멈춘다.
+# - 비밀값은 쓰지도 넣지도 않는다(DB 비밀번호·포털 토큰은 원내 설치기가 /etc/dental/ 에서 넣음).
+#   스모크 시험의 토큰·DB 비밀번호는 실행 중에 만든 일회용 임의 값이다.
+# - 포털은 이 묶음을 서명된 오프라인 패키지에 넣는다: `docker load -i dental-messenger-app-<버전>-linux-amd64.tar.gz`
+name: release-image
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_from_release:
+        description: '이미 있는 릴리스 태그(예: v0.1.0)의 자산을 다시 빌드하지 않고 GHCR 에 올림. 비우면 평소대로 빌드'
+        required: false
+        default: ''
+        type: string
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-image-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE_NAME: dental-messenger-app
+  PLATFORM: linux/amd64
+  # publish 두 잡이 같이 쓰는 스크립트. 입력: VERSION, TARBALL(out/ 아래, sha256 확인 끝난 것), GH_TOKEN
+  PUBLISH_SCRIPT: |
+    set -euo pipefail
+    src="${IMAGE_NAME}:${VERSION}"
+    owner=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+    dst="ghcr.io/${owner}/${IMAGE_NAME}:${VERSION}"
+    docker load -i "out/${TARBALL}"
+    id=$(docker image inspect "$src" --format '{{.Id}}')
+    arch=$(docker image inspect "$src" --format '{{.Architecture}}')
+    srclabel=$(docker image inspect "$src" --format '{{index .Config.Labels "org.opencontainers.image.source"}}')
+    test "$arch" = amd64
+    [ -n "$srclabel" ] || echo "::warning::이미지에 org.opencontainers.image.source 라벨이 없음(미리 만든 이미지라 추가 불가). 패키지 설정에서 저장소를 직접 연결하세요"
+    echo "$GH_TOKEN" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+    docker tag "$src" "$dst"
+    docker push "$dst"
+    digest=$(docker image inspect "$dst" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep "^ghcr.io/${owner}/${IMAGE_NAME}@" | head -n1 | cut -d@ -f2)
+    [ -n "$digest" ] || { echo "::error::manifest digest 를 못 읽음"; exit 1; }
+    docker logout ghcr.io
+    {
+      echo "### GHCR 게시"
+      echo "- 이미지: \`${dst}\`"
+      echo "- manifest digest: \`${digest}\`"
+      echo "- 이미지 ID: \`${id}\`"
+      echo "- 묶음 sha256: \`$(cut -d' ' -f1 "out/${TARBALL}.sha256")\`"
+      echo "- source 라벨: \`${srclabel:-없음}\`"
+    } >> "$GITHUB_STEP_SUMMARY"
+
+jobs:
+  test:
+    name: 시험 (server·web)
+    if: inputs.publish_from_release == ''
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64","clinic-runner"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc # 26 (engines: >=22.18, 이미지 런타임과 같음)
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test --workspace apps/server
+      - run: npm test --workspace apps/web
+
+  image:
+    name: 이미지 만들기 (linux/amd64)
+    needs: test
+    if: inputs.publish_from_release == ''
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64","clinic-runner"]') }}
+    # 태그일 때 이 잡에서 릴리스 자산을 올린다. 그 외 권한은 주지 않는다.
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      tarball: ${{ steps.ver.outputs.tarball }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 버전 정하기 (apps/server/package.json)
+        id: ver
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./apps/server/package.json').version")
+          for p in apps/web db; do
+            v=$(node -p "require('./$p/package.json').version")
+            [ "$v" = "$version" ] || { echo "::error::$p 버전($v)이 apps/server($version)와 다릅니다"; exit 1; }
+          done
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::태그 ${GITHUB_REF_NAME} 와 package.json 버전 v${version} 이 다릅니다"; exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "tarball=${IMAGE_NAME}-${version}-linux-amd64.tar.gz" >> "$GITHUB_OUTPUT"
+
+      - name: 이미지 빌드
+        run: |
+          set -euo pipefail
+          docker build --pull --platform "$PLATFORM" \
+            --label org.opencontainers.image.version="${{ steps.ver.outputs.version }}" \
+            --label org.opencontainers.image.revision="${GITHUB_SHA}" \
+            --label org.opencontainers.image.source="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            -t "${IMAGE_NAME}:${{ steps.ver.outputs.version }}" .
+          docker image inspect "${IMAGE_NAME}:${{ steps.ver.outputs.version }}" \
+            --format 'arch={{.Architecture}} os={{.Os}} user={{.Config.User}} size={{.Size}}'
+          test "$(docker image inspect "${IMAGE_NAME}:${{ steps.ver.outputs.version }}" --format '{{.Architecture}}')" = amd64
+
+      - name: 스모크 시험 (일회용 Postgres + GET /messenger/api/health)
+        run: |
+          set -euo pipefail
+          tag="${IMAGE_NAME}:${{ steps.ver.outputs.version }}"
+          pw=$(openssl rand -hex 24); tok=$(openssl rand -hex 32)
+          docker network create smoke
+          docker run -d --name db --network smoke -e POSTGRES_PASSWORD="$pw" postgres:18.4
+          for _ in $(seq 1 30); do docker exec db pg_isready -U postgres >/dev/null 2>&1 && break; sleep 1; done
+          sleep 2
+          docker exec db psql -U postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE messenger_app LOGIN PASSWORD '$pw'"
+          docker run -d --name app --network smoke -p 127.0.0.1:3000:3000 \
+            --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            -e NODE_ENV=production -e HOST=0.0.0.0 -e PORT=3000 -e LOG_LEVEL=info \
+            -e DB_HOST=db -e DB_PORT=5432 -e DB_NAME=postgres -e DB_USER=messenger_app -e DB_PASSWORD="$pw" \
+            -e PORTAL_INTROSPECT_URL=http://app:8081/internal/session/introspect -e PORTAL_INTROSPECT_TOKEN="$tok" \
+            "$tag"
+          ok=""
+          for _ in $(seq 1 30); do
+            if body=$(curl -fsS http://127.0.0.1:3000/messenger/api/health); then ok=1; break; fi
+            sleep 1
+          done
+          docker logs app
+          [ -n "$ok" ] || { echo "::error::health 응답 없음"; exit 1; }
+          echo "$body"
+          echo "$body" | jq -e --arg v "${{ steps.ver.outputs.version }}" '.status=="ok" and .checks.db=="ok" and .version==$v'
+          # 포털 쿠키 없는 API 는 막혀야 한다(기기 쿠키 없음 → 403 unregistered_device)
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/messenger/api/me)
+          case "$code" in 401|403) ;; *) echo "::error::/messenger/api/me 가 막히지 않음($code)"; exit 1;; esac
+          docker rm -f app db >/dev/null; docker network rm smoke >/dev/null
+
+      - name: docker save 묶음과 sha256 만들기
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          tarball="${{ steps.ver.outputs.tarball }}"
+          docker save "${IMAGE_NAME}:${{ steps.ver.outputs.version }}" | gzip -n -9 > "out/${tarball}"
+          (cd out && sha256sum "${tarball}" > "${tarball}.sha256" && cat "${tarball}.sha256")
+          ls -l out
+
+      - name: sha256 확인 후 릴리스 자산 올리기 (태그만)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tarball="${{ steps.ver.outputs.tarball }}"
+          (cd out && sha256sum -c "${tarball}.sha256")
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+                 --notes "${IMAGE_NAME}:${{ steps.ver.outputs.version }} (linux/amd64). docker load -i ${tarball}"
+          # 초안이면 GHCR 잡(contents: read)이 release not found 로 끝난다.
+          gh release edit "$GITHUB_REF_NAME" --draft=false --verify-tag
+          gh release upload "$GITHUB_REF_NAME" --clobber \
+            "out/${tarball}" "out/${tarball}.sha256"
+
+  # GHCR 비공개 패키지 ghcr.io/<owner>/dental-messenger-app:<버전> (latest 없음)
+  # 릴리스에 올린 바로 그 docker save 묶음을 받아 load 해서 올린다(다시 빌드하지 않음 → 이미지 ID 동일).
+  publish:
+    name: GHCR 올리기 (태그만)
+    if: github.ref_type == 'tag'
+    needs: image
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64","clinic-runner"]') }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: 릴리스 자산 받기 → sha256 확인 → load → GHCR push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.image.outputs.version }}
+          TARBALL: ${{ needs.image.outputs.tarball }}
+        run: |
+          set -euo pipefail
+          rm -rf out
+          mkdir -p out
+          gh release download "$GITHUB_REF_NAME" --dir out --pattern "$TARBALL" --pattern "${TARBALL}.sha256"
+          (cd out && sha256sum -c "${TARBALL}.sha256")
+          bash -c "$PUBLISH_SCRIPT"
+  publish-from-release:
+    name: 기존 릴리스 자산을 GHCR 에 올리기 (수동)
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_from_release != ''
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64","clinic-runner"]') }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: 릴리스 자산 받기 → sha256 확인 → load → GHCR push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REL_TAG: ${{ inputs.publish_from_release }}
+        run: |
+          set -euo pipefail
+          [[ "$REL_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]] || { echo "::error::태그 형식이 아님: $REL_TAG"; exit 1; }
+          export VERSION="${REL_TAG#v}"
+          export TARBALL="${IMAGE_NAME}-${VERSION}-linux-amd64.tar.gz"
+          rm -rf out
+          mkdir -p out
+          gh release download "$REL_TAG" --dir out --pattern "$TARBALL" --pattern "${TARBALL}.sha256"
+          (cd out && sha256sum -c "${TARBALL}.sha256")
+          bash -c "$PUBLISH_SCRIPT"

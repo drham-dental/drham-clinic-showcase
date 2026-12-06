@@ -1,0 +1,11 @@
+# 원장이 /owner/system 을 열면 포털이 /var/lib/dental/ops-agent/trigger 에 파일을 만든다.
+# 화면이 주기적으로 묻지 않는다. 파일이 있을 때만 감시를 한 번 돌린다.
+[Unit]
+Description=원장이 서버 상태를 열면 감시를 한 번 돌림
+
+[Path]
+DirectoryNotEmpty=/var/lib/dental/ops-agent/trigger
+Unit=dental-ops-agent.service
+
+[Install]
+WantedBy=multi-user.target

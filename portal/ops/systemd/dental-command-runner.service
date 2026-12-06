@@ -1,0 +1,15 @@
+# 명령 대기열 실행기: 대시보드의 '지금 백업'·'지금 복원 시험'을 허용 목록 스크립트로만 실행.
+# 경로 단위가 요청 파일을 보면 바로 돌리고, 부팅 때도 한 번 비운다(알림 파일을 못 쓰고 남은 명령).
+[Unit]
+Description=치과 서버 명령 대기열 실행
+After=dental.service
+StartLimitIntervalSec=60
+StartLimitBurst=8
+
+[Service]
+Type=oneshot
+ExecStart=/opt/dental/ops/command-runner.sh
+TimeoutStartSec=2h
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+# 보고서 브리지를 켠 뒤에만 start.sh가 이 파일을 더한다(/etc/dental/reports-bridge.on).
+# 기본 compose.yml 만으로는 이 마운트가 없다. 5088을 열지 않고, 토큰·비밀번호를 넣지 않는다.
+# 볼륨은 나중 파일이 목록을 통째로 바꿀 수 있어 기본 caddy 볼륨을 다시 적고 소켓 디렉터리만 더한다.
+services:
+  caddy:
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - /var/lib/dental/caddy:/data/caddy
+      - /var/lib/dental/caddy-config:/config/caddy
+      - /run/dental:/run/dental

@@ -1,0 +1,29 @@
+# 보고서 켜짐. 포털에 로그인한 원장만 통과한다(비밀번호와 이미 마친 OTP는 그 세션에 있다).
+# 브라우저가 붙인 단언·신원 헤더는 지운 뒤, 포털이 방금 서명한 단언만 소켓으로 넘긴다.
+# 소켓이 없거나 기존 보고서가 응답하지 않아도 이 경로만 실패하고 포털 /health 는 그대로다.
+@reports path /reports*
+handle @reports {
+	route {
+		request_header -X-Dental-Reports-Assertion
+		request_header -X-Remote-User
+		request_header -X-Forwarded-User
+		request_header -X-Dental-Role
+		request_header -X-Dental-Account
+		request_header -X-Dental-Staff
+		forward_auth app-proxy:3000 {
+			uri /api/reports/gate
+			header_up X-Dental-Reports-Method {http.request.method}
+			header_up X-Dental-Reports-Path {http.request.uri}
+			copy_headers X-Dental-Reports-Assertion
+		}
+		reverse_proxy unix//run/dental/reports.sock {
+			# 경로는 그대로 둔다. Host 만 기존 루프백 서비스가 보는 값으로 맞춘다.
+			header_up Host 127.0.0.1:5088
+			header_up -X-Remote-User
+			header_up -X-Forwarded-User
+			header_up -X-Dental-Role
+			header_up -X-Dental-Account
+			header_up -X-Dental-Staff
+		}
+	}
+}

@@ -1,0 +1,13 @@
+# 하루 3회(12:30·19:30·02:00, 서울). 서버가 꺼져 있던 회차는 켜질 때 한 번 실행(Persistent). 설치 직후 기본으로 켜짐 — 끄는 설정 없음(8.0 ①)
+[Unit]
+Description=치과 서버 NAS 백업 타이머(하루 3회)
+
+[Timer]
+OnCalendar=*-*-* 12:30:00 Asia/Seoul
+OnCalendar=*-*-* 19:30:00 Asia/Seoul
+OnCalendar=*-*-* 02:00:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=2min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,75 @@
+# 내부 HTTPS (ToDo 7.4, P4). 병원 안에서만 쓰는 주소(IP·이름)에 Caddy 자체 인증서(tls internal).
+# SERVER_HOSTS: install.sh가 정한 주소들(예: "192.0.2.10 clinic.lan") — compose의 .env
+# 각 기기에는 루트 인증서를 한 번 설치한다(설치 설명서 6장 1번). 루트 인증서는 http(s)://<서버주소>/dental-root.crt 에서 받는다.
+{
+	admin off
+	skip_install_trust
+	auto_https disable_redirects
+	# IP 주소로 접속하면 기기가 이름(SNI)을 보내지 않는다 → 서버 IP용 인증서를 기본으로
+	default_sni {$SERVER_IP}
+	# trusted_proxies 를 두지 않는다: Caddy 가 맨 앞이라 아무도 믿지 않는다. 기기가 보낸 X-Forwarded-For 는 버리고
+	# 실제 접속 주소로 채워 앱에 넘긴다. 앱은 Caddy 고정 주소(proxy 망 172.30.3.2)에서 온 이 헤더만 믿는다(리뷰 수정 1차 PR-1).
+}
+
+# 루트 인증서 내려받기(/dental-root.crt) — HTTP·HTTPS 둘 다
+(root_cert) {
+	handle /dental-root.crt {
+		root * /data/caddy/pki/authorities/local
+		rewrite * /root.crt
+		header Content-Type application/x-x509-ca-cert
+		header Content-Disposition "attachment; filename=dental-root.crt"
+		file_server
+	}
+}
+
+# HTTP(80): 루트 인증서 내려받기만, 나머지는 HTTPS로
+http:// {
+	import root_cert
+	# 내부 전용 경로는 바깥에서 없는 것으로(ADR 006 §7).
+	# /messenger/api/internal/dentweb/reports 도 이 줄에 포함된다(호스트 루프백 13000과는 별개, 기본은 닫힘).
+	handle /internal* {
+		respond 404
+	}
+	handle /messenger/api/internal* {
+		respond 404
+	}
+	handle {
+		redir https://{host}{uri} 308
+	}
+}
+
+{$SERVER_HOSTS} {
+	tls internal
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+	# 대기 순번·출퇴근 알림(SSE)은 압축하면 화면이 바뀌어도 도착하지 않는다.
+	@not_live {
+		not path /api/display/events /api/kiosk/events
+	}
+	encode @not_live zstd gzip
+	# 브라우저가 http 주소를 https로 바꿔 열어도 받아지게: 앱(기기 등록 확인 화면)으로 넘기기 전에 Caddy가 직접 준다
+	import root_cert
+	# 원내 메신저(/messenger, 별도 컨테이너): 메신저 내부 경로는 켜짐·꺼짐과 상관없이 바깥에서 없는 것으로.
+	# /messenger/api/internal/dentweb/reports 포함. 호스트 127.0.0.1:13000 매핑을 켜도 이 규칙은 먼저 404.
+	@messenger_internal path /messenger/api/internal /messenger/api/internal/*
+	handle @messenger_internal {
+		respond "없는 주소입니다." 404
+	}
+	# 메신저가 켜진 판이면 messenger-on.caddy(/messenger → messenger:3000, 웹소켓 포함), 아니면 messenger-off.caddy(빈 파일 —
+	# /messenger는 지금처럼 포털로). 어느 쪽인지는 install.sh가 .env의 MESSENGER로 정하고 compose가 MESSENGER_ROUTES로 넘긴다
+	import {$MESSENGER_ROUTES:/etc/caddy/messenger-off.caddy}
+	# 보고서(/reports). 기본 reports-off.caddy(404). 켜도 호스트 루프백으로 직접 프록시하지 않는다.
+	import {$REPORTS_ROUTES:/etc/caddy/reports-off.caddy}
+	handle {
+		# 내부 전용 경로(/internal/*, 포털 세션 확인 등)는 Caddy가 앱에 넘기지 않는다(ADR 006 §7).
+		# 앱의 내부 리스너(8081)는 compose가 게시하지 않고, 공개 리스너(3000)도 /internal/*는 404
+		@internal path /internal /internal/*
+		respond @internal 404
+		# proxy 망의 앱(별칭 app-proxy, 주소는 망이 정함 — 고정 주소는 Caddy 172.30.3.2 하나). 앱은 이 망의 Caddy 주소에서 온 X-Forwarded-For 만 믿는다
+		reverse_proxy app-proxy:3000
+	}
+}

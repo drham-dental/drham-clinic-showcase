@@ -1,0 +1,32 @@
+{
+  "name": "@dental/db",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PostgreSQL 18 스키마(마이그레이션)·역할·가짜 데이터 (ToDo 3장)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./test/testdb.ts",
+    "./seed": "./seed/seed.ts"
+  },
+  "scripts": {
+    "migrate": "node src/cli.ts migrate",
+    "status": "node src/cli.ts status",
+    "bootstrap": "node src/cli.ts bootstrap",
+    "seed": "node seed/seed.ts",
+    "test:db": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "preview": "node src/preview.ts",
+    "types": "DATABASE_URL=${DATABASE_MIGRATOR_URL:-postgres://migrator:dev-only-migrator@127.0.0.1:55432/dental_preview} kysely-codegen --dialect postgres --date-parser string --include-pattern '(core|leave|attendance|ops|photo|messenger).*' --out-file ../apps/api/src/db/schema.ts"
+  },
+  "dependencies": {
+    "@dental/engine": "workspace:*",
+    "pg": "8.23.1",
+    "@dental/security": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "kysely-codegen": "0.20.0",
+    "kysely": "0.29.6"
+  }
+}

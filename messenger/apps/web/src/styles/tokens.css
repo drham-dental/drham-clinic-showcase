@@ -1,0 +1,50 @@
+/* 디자인 토큰 — 포털·연차 앱(portal apps/web/src/styles/tokens.css, Design v4 §1)과 같은 값.
+   네이비 단일 계열 + 쿨그레이 바탕. 앰버는 '새'·'지금' 3px 왼쪽 선과 8px 점에만(원장님 2026-10-31 20:50 시안 A 확정). */
+:root {
+  --font-sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --font: var(--font-sans);
+
+  --navy-900: #1e2a4a; /* 머리줄, 본문 글자 */
+  --navy-800: #2e3d66;
+  --navy-700: #3e5088; /* 마우스 올림 */
+  --navy-600: #4a5f9e; /* 기본 버튼, 선택 */
+  --navy-200: #c9d0e2;
+  --navy-150: #dde2ee;
+  --navy-100: #e3e7f2;
+  --navy-50: #eef1f8; /* 옅은 칩 */
+
+  --bg: #f7f8fb;
+  --surface: #ffffff;
+  --surface-2: #f2f4f8;
+  --surface-closed: #edeff4;
+
+  --text-1: #1e2a4a;
+  --text-2: #5b6478;
+  --text-3: #8a93a6;
+  --text-disabled: #b9bfcc;
+
+  --border: #e4e7ef;
+  --border-control: #dde1ea;
+  --border-input: #d3d8e4;
+  --border-strong: #a3aabb;
+
+  --amber: #d9822b; /* 3px 왼쪽 선·8px 점에만 */
+  --green: #3f7a5c;
+  --red: #b0443c;
+
+  --overlay: rgba(30, 42, 74, 0.4);
+  --shadow: 0 1px 2px rgba(30, 42, 74, 0.04), 0 4px 12px rgba(30, 42, 74, 0.04);
+  --radius: 12px;
+
+  /* 예전 이름(메신저 M0~M3 화면) → 포털 토큰으로 연결 */
+  --amber-500: var(--amber);
+  --green-600: var(--green);
+  --gray-600: var(--text-2);
+  --gray-500: var(--text-3);
+  --gray-300: var(--border-input);
+  --gray-200: var(--border);
+  --gray-100: var(--surface-2);
+  --radius-card: 16px;
+  --radius-control: var(--radius);
+  --shadow-card: var(--shadow);
+}

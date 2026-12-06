@@ -1,0 +1,22 @@
+# 치과 서버 본체(ToDo 7.5): DB·앱·Caddy를 compose로 켠다. 전원이 들어오면 자동으로(BIOS 정전 후 켜짐 + 이 서비스)
+# 끌 때는 DB가 안전하게 멈추도록 기다린다(compose의 stop_grace_period 60초).
+[Unit]
+Description=치과 서버(DB·앱·HTTPS)
+Requires=docker.service
+After=docker.service network-online.target dental-firewall.service
+Wants=network-online.target dental-firewall.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/dental
+ExecStartPre=/opt/dental/ops/install.sh --runtime-only
+# 포털(DB·앱·Caddy)만 기다리고 메신저는 따로(안 떠도 이 서비스·기동 점검은 성공, selfcheck가 '원내 메신저'로 알림).
+# start.sh가 없는 옛 판으로 되돌린 경우엔 예전처럼 전부 켬
+ExecStart=/bin/sh -c 'if [ -x /opt/dental/ops/start.sh ]; then exec /opt/dental/ops/start.sh; else exec /usr/bin/docker compose -f /opt/dental/compose.yml up -d --wait --wait-timeout 300; fi'
+ExecStop=/usr/bin/docker compose -f /opt/dental/compose.yml stop -t 60
+TimeoutStartSec=420
+TimeoutStopSec=150
+
+[Install]
+WantedBy=multi-user.target

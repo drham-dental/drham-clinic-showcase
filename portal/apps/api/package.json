@@ -1,0 +1,27 @@
+{
+  "name": "@dental/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fastify 서버: 기기 등록·로그인·연차·출퇴근·명부·설정·내보내기·운영 API (ToDo 4장)",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "vitest run --dir test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:db": "vitest run --dir test-db",
+    "cli": "node src/cli.ts",
+    "try": "node scripts/try.ts"
+  },
+  "dependencies": {
+    "fastify": "5.12.7",
+    "@dental/engine": "workspace:*",
+    "@dental/security": "workspace:*",
+    "kysely": "0.29.6",
+    "pg": "8.23.1",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@dental/db": "workspace:*",
+    "@types/pg": "8.23.1"
+  }
+}

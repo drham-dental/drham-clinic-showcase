@@ -1,0 +1,10 @@
+# 매월 1일 03:30(서울) — 02:00 백업 뒤, 04:30 보안 업데이트 재부팅 전. 꺼져 있었으면 켜질 때(Persistent)
+[Unit]
+Description=치과 서버 월간 복원 시험 타이머
+
+[Timer]
+OnCalendar=*-*-01 03:30:00 Asia/Seoul
+Persistent=true
+
+[Install]
+WantedBy=timers.target

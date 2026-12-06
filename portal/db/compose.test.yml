@@ -1,0 +1,14 @@
+# 개발·테스트 전용 PostgreSQL 18 (가짜 데이터만). 운영 서버 설정은 ToDo 7장 install.sh가 따로 만든다.
+# 켜기: pnpm db:up   끄기: pnpm db:down
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: devonly
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

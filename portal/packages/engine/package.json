@@ -1,0 +1,19 @@
+{
+  "name": "@dental/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "연차·근무시간 계산 엔진 (화면·DB와 분리된 순수 함수)",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "report": "node scripts/report.ts"
+  },
+  "dependencies": {
+    "temporal-polyfill": "1.0.5"
+  },
+  "devDependencies": {
+    "fast-check": "4.10.2"
+  }
+}

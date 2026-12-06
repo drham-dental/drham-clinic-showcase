@@ -1,0 +1,36 @@
+{
+  "name": "clinic-messenger",
+  "private": true,
+  "description": "닥터함치과 원내 메신저 (통합 전산 메신저 모듈)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "apps/server",
+    "apps/web",
+    "db"
+  ],
+  "scripts": {
+    "env:init": "node scripts/init-env.mjs",
+    "dev": "concurrently -n server,web,portal -c blue,magenta,gray \"npm run dev --workspace apps/server\" \"npm run dev --workspace apps/web\" \"npm run dev:fake-portal\"",
+    "dev:server": "npm run dev --workspace apps/server",
+    "dev:web": "npm run dev --workspace apps/web",
+    "build": "npm run build --workspace apps/web && npm run build --workspace apps/server",
+    "start": "npm run start --workspace apps/server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "check": "npm run typecheck && npm run test",
+    "db:dev:up": "docker compose up -d db",
+    "db:dev:reset": "npm run reset --workspace db",
+    "seed:fake": "npm run seed:fake --workspace db",
+    "dev:session": "npm run dev:session --workspace db --",
+    "dev:fake-portal": "node --env-file-if-exists=.env db/scripts/fake-portal.ts",
+    "test:db": "npm run test:db --workspace db",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "concurrently": "10.0.6"
+  }
+}

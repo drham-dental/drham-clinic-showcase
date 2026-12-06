@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>메신저 설정 (가짜)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Pretendard", "Noto Sans KR", sans-serif; background: #F7F8FB; color: #1E2A4A; }
+  .top { height: 64px; display: flex; align-items: center; padding: 0 24px; background: #fff; border-bottom: 1px solid #E4E7EF; font-weight: 800; font-size: 20px; }
+  .page { max-width: 720px; margin: 0 auto; padding: 20px 24px 40px; }
+  a { color: #1E2A4A; font-weight: 700; text-decoration: none; }
+  h1 { margin: 8px 0 0; font-size: 22px; }
+  section { margin-top: 16px; background: #fff; border: 1px solid #E4E7EF; border-radius: 12px; padding: 14px 16px; }
+  h2 { display: inline-block; margin: 0 0 12px; font-size: 15px; border-bottom: 2px solid #D9822B; }
+  label, .row { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-size: 16px; }
+  input, select { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid #D5DBE6; border-radius: 8px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { margin: 6px 0; }
+  .muted { color: #5B6478; margin-left: 8px; }
+  button.save { margin-top: 16px; height: 40px; padding: 0 18px; border: 0; border-radius: 8px; background: #1E2A4A; color: #fff; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="top">원장실</div>
+<div class="page">
+  <a href="/messenger/">메신저</a>
+  <h1>메신저 설정</h1>
+  <section>
+    <h2>동선</h2>
+    <label>체어 <input value="1번, 수술실" /></label>
+    <label>두 번째 원장 <select><option>이샘플</option></select></label>
+    <div>대기 사유</div>
+    <ul>
+      <li>대기실</li>
+      <li>사진 촬영 <button type="button">지우기</button></li>
+    </ul>
+  </section>
+  <section>
+    <h2>PC</h2>
+    <label>데스크1 <select><option>데스크</option></select></label>
+  </section>
+  <section>
+    <h2>할 일</h2>
+    <ul><li><b>재료 주문</b><span class="muted">주문하기 › 수령확인하기</span></li></ul>
+  </section>
+  <button class="save" type="button">저장</button>
+</div>
+</body>
+</html>
